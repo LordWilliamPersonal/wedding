@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Redirecting…</title>
+<script>
+  // GitHub Pages: turn /wedding/juan-and-maria into /wedding/#/w/juan-and-maria
+  var base = "/wedding";
+  var slug = location.pathname.slice(base.length).replace(/^\/+|\/+$/g, "");
+  location.replace(base + "/" + (/^[a-z0-9-]+$/.test(slug) ? "#/w/" + slug : ""));
+</script></head><body></body></html>

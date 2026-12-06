@@ -229,6 +229,25 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .inv-add{width:100%;max-width:520px;margin:0 auto;aspect-ratio:3/4;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:transparent;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:300 40px/1 var(--f-body);cursor:pointer}
 .inv-add span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .inv-add:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.inv-add small{font-size:12px;opacity:.7}
+.inv-book{position:relative;width:100%;max-width:760px;margin:0 auto}
+.inv-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:14px}
+.inv-track::-webkit-scrollbar{display:none}
+.inv-page{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;position:relative;display:flex;justify-content:center;align-items:center;padding:0 2px}
+.inv-open{border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%}
+.inv-open img{display:block;width:100%;height:auto;max-height:85vh;object-fit:contain;border-radius:12px}
+.inv-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.inv-nav button{width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:var(--bg);color:var(--accent);font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:3px}
+.inv-nav button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.inv-count{font:600 12px var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);min-width:120px;text-align:center}
+.inv-dots{display:flex;justify-content:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.inv-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:color-mix(in srgb,var(--accent) 30%,transparent);cursor:pointer;transition:transform .2s}
+.inv-dots button.on{background:var(--accent);transform:scale(1.35)}
+.inv-ctl{position:absolute;top:10px;right:12px;display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.68);border-radius:99px;padding:4px 6px;color:#fff;font:600 12px system-ui;z-index:2}
+.inv-ctl button{border:0;background:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+.inv-ctl button:disabled{opacity:.35;cursor:default}
+.inv-ctl button:hover:not(:disabled){background:rgba(255,255,255,.2)}
+.inv-ctl span{padding:0 4px}
 .gal-empty{border:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:40px 16px;font-size:14px;opacity:.75}
 @container (max-width:600px){.gal{--cols:2 !important}}
 .vid-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
@@ -355,7 +374,7 @@ case 'story': return {...base, nav:'Our Story', heading:T('Our Story','heading')
 case 'events': return {...base, nav:'Details', bgMode:'alt', heading:T('The Celebration','heading'), items:[ev('Ceremony','3:00 PM','Church or venue name','Street, City'), ev('Reception','6:00 PM','Reception venue','Street, City')]};
 case 'gallery': return {...base, nav:'Gallery', heading:T('Moments','heading'), images:[], cols:3};
 case 'video': return {...base, nav:'Video', heading:T('Our Film','heading'), caption:T('','body'), src:''};
-case 'invite': return {...base, nav:'Invitation', heading:T('Our Invitation','heading'), body:T('','body'), image:''};
+case 'invite': return {...base, nav:'Invitation', heading:T('Our Invitation','heading'), body:T('','body'), image:'', pages:[]};
 case 'text': return {...base, heading:T('Dress Code','heading'), body:T('Formal attire. Our motif is sage green and ivory.','body')};
 case 'rsvp': return {...base, nav:'RSVP', bgMode:'alt', heading:T('RSVP','heading'), body:T('Kindly let us know if you can celebrate with us.','body'), askMeal:false, meals:'Beef, Fish, Vegetarian', maxGuests:2, thanks:'Thank you! Your response has been received.'};
 }
@@ -545,7 +564,16 @@ return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${v || '<div clas
 }
 case 'text':
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}`);
-case 'invite': { const u = mediaUrl(sec.image); if(!u && !R.edit) return ''; const img = u ? `<div class="gal gal-full inv"><button type="button" data-lb="0" aria-label="Open invitation"><img src="${esc(u)}" alt="Wedding invitation" loading="lazy"></button></div>` : `<button type="button" class="inv-add" data-act="upload" data-path="${p}.image" data-accept="image/*">+<span>Upload your invitation</span></button>`; return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${img}${tx(p+'.body',sec.body)}`); }
+case 'invite': {
+const pgs = (Array.isArray(sec.pages) ? sec.pages : (sec.image ? [{src:sec.image}] : [])).map((pg,j)=>({u:mediaUrl(pg.src), j})).filter(x=>x.u);
+if(!pgs.length && !R.edit) return '';
+const n = pgs.length;
+const ctl = (x,k) => R.edit ? `<div class="inv-ctl"><button type="button" data-act="pg-move" data-i="${i}" data-j="${x.j}" data-d="-1" title="Move earlier" ${k===0?'disabled':''}>‹</button><span>${k+1}</span><button type="button" data-act="pg-move" data-i="${i}" data-j="${x.j}" data-d="1" title="Move later" ${k===n-1?'disabled':''}>›</button><button type="button" data-act="pg-del" data-i="${i}" data-j="${x.j}" title="Remove page">✕</button></div>` : '';
+const add = R.edit && n<10 ? `<div class="inv-page"><button type="button" class="inv-add" data-act="pg-add" data-i="${i}">+<span>${n?'Add more pages':'Upload invitation pages'}</span><small>${n} / 10 pages</small></button></div>` : '';
+const total = n + (add?1:0);
+const book = `<div class="inv-book" data-n="${n}"><div class="inv-track">${pgs.map((x,k)=>`<div class="inv-page"><button type="button" class="inv-open" data-lb="${k}" aria-label="Open page ${k+1}"><img src="${esc(x.u)}" alt="Invitation page ${k+1}" loading="${k?'lazy':'eager'}"></button>${ctl(x,k)}</div>`).join('')}${add}</div>${total>1?`<div class="inv-nav"><button type="button" class="inv-prev" aria-label="Previous page">‹</button><span class="inv-count">${n?`Page 1 of ${n}`:''}</span><button type="button" class="inv-next" aria-label="Next page">›</button></div><div class="inv-dots">${Array.from({length:total},(_,k)=>`<button type="button" data-p="${k}" class="${k?'':'on'}" aria-label="Go to page ${k+1}"></button>`).join('')}</div>`:''}${R.edit?'<div class="gal-hint">Tip: 5–10 pages work best. Select several images at once — they are put in order by file name.</div>':''}</div>`;
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${book}${tx(p+'.body',sec.body)}`);
+}
 case 'rsvp': {
 const max = Math.min(20, Math.max(1, +sec.maxGuests||1));
 const meals = String(sec.meals||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -595,7 +623,7 @@ function wirePublic(root, site, {preview=false}={}){
 startCountdown(root);
 root.addEventListener('click', e=>{
 const sc = e.target.closest('[data-scroll]'); if(sc){ root.querySelector('#'+CSS.escape(sc.dataset.scroll))?.scrollIntoView({behavior:'smooth'}); return; }
-const lb = e.target.closest('[data-lb]'); if(lb){ const g = lb.closest('.gal'); openLightbox($$('img',g).map(i=>i.src), +lb.dataset.lb); }
+const lb = e.target.closest('[data-lb]'); if(lb){ const g = lb.closest('.gal, .inv-book'); openLightbox($$('img',g).map(i=>i.src), +lb.dataset.lb); }
 });
 const btn = $('.music-btn', root), audio = $('.bg-music', root);
 if(btn && audio){
@@ -657,6 +685,17 @@ sug.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(
 sug.addEventListener('keydown', e => { const b = e.target.closest('button'); if(!b) return; if(e.key==='ArrowDown'){ e.preventDefault(); (b.nextElementSibling||b).focus(); } if(e.key==='ArrowUp'){ e.preventDefault(); (b.previousElementSibling||q).focus(); } });
 document.addEventListener('click', e => { if(!f.contains(e.target)) sug.innerHTML=''; });
 }
+function invTrack(book){ return book && book.querySelector('.inv-track'); }
+document.addEventListener('click', e => {
+const b = e.target.closest('.inv-prev, .inv-next'); if(b){ const t = invTrack(b.closest('.inv-book')); if(t) t.scrollBy({left:(b.classList.contains('inv-next')?1:-1)*t.clientWidth, behavior:'smooth'}); return; }
+const d = e.target.closest('.inv-dots button'); if(d){ const t = invTrack(d.closest('.inv-book')); if(t) t.scrollTo({left:+d.dataset.p*t.clientWidth, behavior:'smooth'}); }
+});
+document.addEventListener('scroll', e => {
+const t = e.target; if(!(t instanceof Element) || !t.classList.contains('inv-track')) return;
+const book = t.closest('.inv-book'), n = +book.dataset.n, k = Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+const c = book.querySelector('.inv-count'); if(c && n) c.textContent = `Page ${Math.min(k+1, n)} of ${n}`;
+book.querySelectorAll('.inv-dots button').forEach((x,j)=>x.classList.toggle('on', j===k));
+}, true);
 function openLightbox(srcs, idx){
 const box = document.createElement('div'); box.className='lb';
 const draw = () => box.innerHTML = `<img src="${esc(srcs[idx])}" alt=""><button class="x" aria-label="Close">✕</button>${srcs.length>1?'<button class="pv" aria-label="Previous">‹</button><button class="nx" aria-label="Next">›</button>':''}`;
@@ -885,10 +924,7 @@ if(sec.askMeal) h += inp('Meal options (comma separated)', `${p}.meals`);
 h += inp('Thank-you message', `${p}.thanks`);
 h += `<a class="btn sm" href="#/rsvps/${esc(E.site.id)}">View responses →</a>`;
 break;
-case 'invite':
-h += mediaBox(sec.image, 'image', `data-act="clear" data-path="${p}.image"`);
-h += `<button class="btn sm" data-act="upload" data-path="${p}.image" data-accept="image/*">⬆ ${sec.image?'Replace':'Upload'} invitation image</button><p class="hint" style="margin-top:8px">Shown whole and large. Guests can tap it to view it full screen.</p>`;
-break;
+case 'invite': { const pc = Array.isArray(sec.pages) ? sec.pages.length : (sec.image?1:0); h += `<p class="hint">${pc} of 10 pages. 5–10 pages work best. Guests swipe or use the arrows to turn pages, and can tap a page to view it full screen.</p>${pc<10?`<button class="btn sm" data-act="pg-add" data-i="${i}">⬆ Add pages</button>`:''}<p class="hint" style="margin-top:8px">To reorder or remove a page, use the ‹ › and ✕ buttons on it in the preview.</p>`; break; }
 case 'countdown': h += `<p class="hint">Counts down to the wedding date set above.</p>`; break;
 }
 if(sec.type!=='hero'){
@@ -981,6 +1017,17 @@ const sec = E.site.sections.find(s=>s.type==='rsvp'); if(sec && !sec.useGuestLis
 toast(`${E.guests.length} guests saved ✓`);
 },
 'gl-view': () => guestModal(),
+'pg-add': async (el) => {
+const sec = sectionIndex(el.dataset.i); if(!Array.isArray(sec.pages)){ sec.pages = sec.image ? [{id:uuid().slice(0,8), src:sec.image}] : []; sec.image=''; }
+const room = 10 - sec.pages.length; if(room<=0){ toast('The invitation holds up to 10 pages. Remove one to add another.','err'); return; }
+let files = await pickFiles('image/*', true); if(!files.length) return;
+files.sort((a,b)=>a.name.localeCompare(b.name, undefined, {numeric:true, sensitivity:'base'}));
+if(files.length>room){ toast(`Only the first ${room} page${room>1?'s were':' was'} added — the invitation holds 10.`); files = files.slice(0,room); }
+const rs = await doUpload(files, E.site.id); sec.pages.push(...rs.map(r=>({id:uuid().slice(0,8), src:r.src})));
+if(rs.length){ changed(true); toast(`${rs.length} page${rs.length>1?'s':''} added ✓`); }
+},
+'pg-del': (el) => { const sec = sectionIndex(el.dataset.i); if(!Array.isArray(sec.pages)){ sec.pages = sec.image ? [{id:uuid().slice(0,8), src:sec.image}] : []; sec.image=''; } sec.pages.splice(+el.dataset.j,1); changed(true); },
+'pg-move': (el) => { const sec = sectionIndex(el.dataset.i); if(!Array.isArray(sec.pages)) return; const j = +el.dataset.j, k = j + (+el.dataset.d); if(k<0 || k>=sec.pages.length) return; [sec.pages[j], sec.pages[k]] = [sec.pages[k], sec.pages[j]]; changed(true); },
 'signout': async () => { await backend.signOut(); location.hash = '#/'; },
 'del-site': async (el) => { if(await confirmBox('This deletes the website and all of its RSVPs. This cannot be undone.')){ await backend.deleteSite(el.dataset.id); toast('Website deleted'); route(); } },
 'del-rsvp': async (el) => { if(await confirmBox('Delete this RSVP?')){ await backend.deleteRsvp(el.dataset.id); route(); } },

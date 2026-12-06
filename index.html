@@ -248,6 +248,24 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .inv-ctl button:disabled{opacity:.35;cursor:default}
 .inv-ctl button:hover:not(:disabled){background:rgba(255,255,255,.2)}
 .inv-ctl span{padding:0 4px}
+.sec.has-bg{background:#1e1b19;overflow:hidden;--heading:#fff;--text:rgba(255,255,255,.93);color:#fff}
+.sec-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.sec-ov{position:absolute;inset:0;background:#000;pointer-events:none}
+.sec.has-bg>.sec-in{position:relative;z-index:1}
+.sec.has-bg .tx-label{color:#fff;opacity:.9}
+.sec.has-bg .orn,.sec.has-bg .orn::after{background:#fff}
+.sec.has-bg .ev,.sec.has-bg .dc-g,.sec.has-bg .gift,.sec.has-bg .rem-c,.sec.has-bg .cd div{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sec.has-bg .cd b,.sec.has-bg .cd span{color:#fff}
+.sec.has-bg .ev a.map{color:#fff;border-color:rgba(255,255,255,.7)}
+.sec.has-bg .rsvp-form input[type=text],.sec.has-bg .rsvp-form input[type=email],.sec.has-bg .rsvp-form select,.sec.has-bg .rsvp-form textarea{background:rgba(255,255,255,.94);color:#2b2622;border-color:rgba(255,255,255,.6)}
+.sec.has-bg .att label{border-color:rgba(255,255,255,.55);background:rgba(0,0,0,.2)}
+.sec.has-bg .gsugg{background:#fff}
+.sec.has-bg .gsugg button,.sec.has-bg .gsugg .none{color:#2b2622}
+.sec.has-bg .gpicked{background:rgba(0,0,0,.35);color:#fff}
+.sec.has-bg .rsvp-thanks{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.5)}
+.sec.has-bg .tl::before,.sec.has-bg .pr-dot::before{background:rgba(255,255,255,.55)}
+.sec.has-bg .gal-empty,.sec.has-bg .gal .gal-add,.sec.has-bg .inv-add{color:#fff;border-color:rgba(255,255,255,.6)}
+.sec.has-bg .ev-ic{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
 .ent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4cqi,42px) clamp(16px,4cqi,48px);margin-top:10px}
 .ent-g{display:flex;flex-direction:column;gap:8px}
 .ent-g .tx-body{line-height:1.75}
@@ -571,8 +589,8 @@ return `<${tag} class="tx tx-${role} ${cls}" data-path="${path}"${ed} style="${s
 }
 function wrap(sec, i, inner, extra='', raw=false){
 const bg = sec.bgMode==='alt' ? 'background:var(--alt);' : (sec.bgMode==='custom' && safeColor(sec.bgColor)) ? `background:${sec.bgColor};` : '';
-const badge = R.edit && !sec.visible ? '<div class="hid-badge">Hidden from guests</div>' : '';
-return `<section class="sec sec-${sec.type} ${extra} ${!sec.visible?'is-hidden':''}" id="s-${esc(sec.id)}" data-si="${i}" style="${bg}">${badge}${raw?inner:`<div class="sec-in">${inner}</div>`}</section>`;
+const badge = R.edit && !sec.visible ? '<div class="hid-badge">Hidden from guests</div>' : ''; const bgu = sec.type!=='hero' ? mediaUrl(sec.bgImage) : ''; const bgl = bgu ? `<div class="sec-bg" style="background-image:url('${esc(bgu)}')"></div><div class="sec-ov" style="opacity:${Math.min(.9,Math.max(0,+(sec.bgDark??0.45)||0))}"></div>` : '';
+return `<section class="sec sec-${sec.type} ${extra} ${bgu?'has-bg':''} ${!sec.visible?'is-hidden':''}" id="s-${esc(sec.id)}" data-si="${i}" style="${bg}">${badge}${bgl}${raw?inner:`<div class="sec-in">${inner}</div>`}</section>`;
 }
 function videoEmbed(src){
 const s = String(src||'');
@@ -1007,7 +1025,8 @@ case 'reminders': h += `<p class="hint">Click a reminder on the page to edit it.
 case 'countdown': h += `<p class="hint">Counts down to the wedding date set above.</p>`; break;
 }
 if(sec.type!=='hero'){
-h += `<label class="field" style="margin-top:12px">Section background<select data-bind="${p}.bgMode" data-repanel><option value="" ${!sec.bgMode?'selected':''}>Theme background</option><option value="alt" ${sec.bgMode==='alt'?'selected':''}>Alternate tone</option><option value="custom" ${sec.bgMode==='custom'?'selected':''}>Custom colour</option></select></label>`;
+h += `<div class="sub" style="margin-top:12px"><b style="font-size:14px">Background photo</b>${mediaBox(sec.bgImage,'image',`data-act="clear" data-path="${p}.bgImage"`)}<div style="margin-top:6px"><button class="btn sm" data-act="upload" data-path="${p}.bgImage" data-accept="image/*">⬆ ${sec.bgImage?'Replace':'Upload'} background photo</button></div>${sec.bgImage?`<label class="field" style="margin:12px 0 0">Darken background (${Math.round((+(sec.bgDark??0.45)||0)*100)}%)<input type="range" min="0" max="0.8" step="0.05" data-bind="${p}.bgDark" value="${+(sec.bgDark??0.45)||0}"></label><p class="hint" style="margin:6px 0 0">Text turns white over the photo. Darken more if it is hard to read.</p>`:''}</div>`;
+h += `<label class="field" style="margin-top:12px">Section background colour<select data-bind="${p}.bgMode" data-repanel><option value="" ${!sec.bgMode?'selected':''}>Theme background</option><option value="alt" ${sec.bgMode==='alt'?'selected':''}>Alternate tone</option><option value="custom" ${sec.bgMode==='custom'?'selected':''}>Custom colour</option></select></label>`;
 if(sec.bgMode==='custom') h += `<div class="colors" style="margin-bottom:12px"><label><input type="color" data-bind="${p}.bgColor" value="${esc(safeColor(sec.bgColor)||'#ffffff')}">Colour</label></div>`;
 }
 h += `<label class="field">Menu label (leave empty to hide from menu)<input data-bind="${p}.nav" value="${esc(sec.nav||'')}" maxlength="20"></label>`;

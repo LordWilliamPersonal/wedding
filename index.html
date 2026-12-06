@@ -293,6 +293,17 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .dc-g,.gift,.rem-c{background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:16px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .rem-c{align-items:stretch}
 .sw-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:46px}
+.sw small{font-size:11px;letter-spacing:.04em;opacity:.85;max-width:84px;text-align:center;line-height:1.2}
+.dc-g.has-img{grid-column:1/-1}
+.dc-info{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
+.dc-img{border:0;padding:0;background:transparent;cursor:zoom-in;display:block;width:100%;max-width:900px}
+.dc-img img{width:100%;height:auto;max-height:540px;object-fit:contain;display:block;border-radius:10px}
+.dc-side .dc-g.has-img{flex-direction:row;align-items:center;text-align:left;gap:clamp(16px,3cqi,32px)}
+.dc-side .dc-g.has-img .dc-img{flex:1 1 64%;max-width:none;min-width:0}
+.dc-side .dc-g.has-img .dc-info{flex:1 1 36%;align-items:flex-start;min-width:0}
+.dc-side .dc-g.has-img .sw-row{justify-content:flex-start}
+@container (max-width:640px){.dc-side .dc-g.has-img{flex-direction:column;text-align:center}.dc-side .dc-g.has-img .dc-info{align-items:center}.dc-side .dc-g.has-img .sw-row{justify-content:center}}
 .swatch{width:42px;height:42px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .gift-qr{border:0;padding:10px;background:#fff;border-radius:12px;width:100%;max-width:220px;aspect-ratio:1;cursor:zoom-in;display:block}
 .gift-qr img{width:100%;height:100%;object-fit:contain;display:block}
@@ -647,8 +658,8 @@ case 'moments': { let k = 0;
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="tl">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`, u = mediaUrl(it.image); return `<div class="tl-it">${u?`<button type="button" class="tl-img" data-lb="${k++}" aria-label="Open photo"><img src="${esc(u)}" alt="" loading="lazy"></button>`:''}${tx(q+'.date',it.date)}${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`); }
 case 'program':
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="prog">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`; return `<div class="pr-it"><div class="pr-time">${tx(q+'.time',it.time)}</div><div class="pr-dot"></div><div class="pr-tx">${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div></div>`; }).join('')}</div>`);
-case 'dress':
-return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}<div class="dc">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`; return `<div class="dc-g">${tx(q+'.title',it.title,'h3')}<div class="sw-row">${(it.colors||[]).map(c=>safeColor(c)?`<span class="swatch" style="background:${c}" title="${c}"></span>`:'').join('')}</div>${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`);
+case 'dress': { let k = 0; const side = sec.imgPos==='side';
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}<div class="dc ${side?'dc-side':''}">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`, u = mediaUrl(it.image); const sw = `<div class="sw-row">${(it.colors||[]).map((c,ci)=>safeColor(c)?`<span class="sw"><span class="swatch" style="background:${c}" title="${c}"></span>${String(it.cnames?.[ci]||'').trim()?`<small>${esc(it.cnames[ci])}</small>`:''}</span>`:'').join('')}</div>`; return `<div class="dc-g ${u?'has-img':''}">${u?`<button type="button" class="dc-img" data-lb="${k++}" aria-label="Open attire photo"><img src="${esc(u)}" alt="Attire guide" loading="lazy"></button>`:''}<div class="dc-info">${tx(q+'.title',it.title,'h3')}${sw}${tx(q+'.text',it.text)}</div></div>`; }).join('')}</div>`); }
 case 'gifts': { let k = 0;
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}<div class="gifts">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`, u = mediaUrl(it.image); return `<div class="gift">${u?`<button type="button" class="gift-qr" data-lb="${k++}" aria-label="Enlarge QR code"><img src="${esc(u)}" alt="QR code" loading="lazy"></button>`:(R.edit?'<div class="gift-ph">Upload the QR code in the panel</div>':'')}${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`); }
 case 'reminders':
@@ -713,7 +724,7 @@ function wirePublic(root, site, {preview=false}={}){
 startCountdown(root);
 root.addEventListener('click', e=>{
 const sc = e.target.closest('[data-scroll]'); if(sc){ root.querySelector('#'+CSS.escape(sc.dataset.scroll))?.scrollIntoView({behavior:'smooth'}); return; }
-const lb = e.target.closest('[data-lb]'); if(lb){ const g = lb.closest('.gal, .inv-book, .gifts, .tl'); openLightbox($$('img',g).map(i=>i.src), +lb.dataset.lb); }
+const lb = e.target.closest('[data-lb]'); if(lb){ const g = lb.closest('.gal, .inv-book, .gifts, .tl, .dc'); openLightbox($$('img',g).map(i=>i.src), +lb.dataset.lb); }
 });
 const btn = $('.music-btn', root), audio = $('.bg-music', root);
 const intro = $('.intro', root); if(intro){ const html = document.documentElement; html.style.overflow = 'hidden'; $('.intro-btn', intro).addEventListener('click', () => { intro.classList.add('gone'); html.style.overflow = ''; if(audio) audio.play().catch(()=>{}); setTimeout(()=>intro.remove(), 1000); }); }
@@ -1019,7 +1030,7 @@ case 'invite': { const pc = Array.isArray(sec.pages) ? sec.pages.length : (sec.i
 case 'entourage': h += `<p class="hint">Click a group name or the names on the page to edit them — one name per line. Groups sit two per row, so keep pairs together (e.g. Groomsmen, then Bridesmaids).</p>` + itemsPanel(sec, i, {label:'group'}); break;
 case 'moments': h += `<p class="hint">Click the date, title or text on the page to edit it. Add a photo to any moment.</p>` + itemsPanel(sec, i, {label:'moment', img:'photo'}); break;
 case 'program': h += `<p class="hint">Click the time, title or description on the page to edit it.</p>` + itemsPanel(sec, i, {label:'program item'}); break;
-case 'dress': h += `<p class="hint">Click the text on the page to edit it. Pick the colours for each group below.</p>` + itemsPanel(sec, i, {label:'group', colors:true}); break;
+case 'dress': h += `<p class="hint">Click the text on the page to edit it. For each group you can upload an attire photo (e.g. outfit illustrations), pick colours and name them.</p><label class="field">Photo position<select data-bind="${p}.imgPos"><option value="" ${sec.imgPos!=='side'?'selected':''}>On top of the colours</option><option value="side" ${sec.imgPos==='side'?'selected':''}>Beside the colours</option></select></label>` + itemsPanel(sec, i, {label:'group', colors:true, cnames:true, img:'attire photo'}); break;
 case 'gifts': h += `<p class="hint">Upload a QR code (GCash, Maya, bank) for each option. Guests can tap a QR code to enlarge it.</p>` + itemsPanel(sec, i, {label:'gift option', img:'QR code'}); break;
 case 'reminders': h += `<p class="hint">Click a reminder on the page to edit it.</p>` + itemsPanel(sec, i, {label:'reminder'}); break;
 case 'countdown': h += `<p class="hint">Counts down to the wedding date set above.</p>`; break;
@@ -1034,7 +1045,7 @@ return h;
 }
 function itemsPanel(sec, i, o){
 const items = sec.items||[], n = items.length;
-return items.map((it,j)=>{ const q = `sections.${i}.items.${j}`; return `<div class="sub"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(it.title?.t||o.label).split('\n')[0].slice(0,40))}</b><span class="row" style="gap:0;flex-wrap:nowrap"><button class="ic" data-act="it-move" data-i="${i}" data-j="${j}" data-d="-1" title="Move up" ${j===0?'disabled':''}>${ICON.up}</button><button class="ic" data-act="it-move" data-i="${i}" data-j="${j}" data-d="1" title="Move down" ${j===n-1?'disabled':''}>${ICON.down}</button><button class="ic" data-act="it-del" data-i="${i}" data-j="${j}" title="Remove">${ICON.del}</button></span></div>${o.img ? `${mediaBox(it.image,'image',`data-act="clear" data-path="${q}.image"`)}<button class="btn sm" style="margin-top:6px" data-act="upload" data-path="${q}.image" data-accept="image/*">⬆ ${it.image?'Replace':'Upload'} ${o.img}</button>` : ''}${o.colors ? `<div class="row" style="margin-top:8px;gap:6px">${(it.colors||[]).map((c,k)=>`<span style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:2px 2px 2px 4px"><input type="color" data-bind="${q}.colors.${k}" value="${esc(safeColor(c)||'#cccccc')}" style="width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer"><button class="ic" style="width:22px;height:22px;font-size:11px" data-act="col-del" data-i="${i}" data-j="${j}" data-k="${k}" title="Remove colour">✕</button></span>`).join('')}${(it.colors||[]).length<8?`<button class="btn sm" data-act="col-add" data-i="${i}" data-j="${j}">+ Colour</button>`:''}</div>` : ''}</div>`; }).join('') + `<button class="btn sm" data-act="it-add" data-i="${i}">+ Add ${o.label}</button>`;
+return items.map((it,j)=>{ const q = `sections.${i}.items.${j}`; return `<div class="sub"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(it.title?.t||o.label).split('\n')[0].slice(0,40))}</b><span class="row" style="gap:0;flex-wrap:nowrap"><button class="ic" data-act="it-move" data-i="${i}" data-j="${j}" data-d="-1" title="Move up" ${j===0?'disabled':''}>${ICON.up}</button><button class="ic" data-act="it-move" data-i="${i}" data-j="${j}" data-d="1" title="Move down" ${j===n-1?'disabled':''}>${ICON.down}</button><button class="ic" data-act="it-del" data-i="${i}" data-j="${j}" title="Remove">${ICON.del}</button></span></div>${o.img ? `${mediaBox(it.image,'image',`data-act="clear" data-path="${q}.image"`)}<button class="btn sm" style="margin-top:6px" data-act="upload" data-path="${q}.image" data-accept="image/*">⬆ ${it.image?'Replace':'Upload'} ${o.img}</button>` : ''}${o.colors ? `<div class="row" style="margin-top:8px;gap:6px">${(it.colors||[]).map((c,k)=>`<span style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:2px 2px 2px 4px"><input type="color" data-bind="${q}.colors.${k}" value="${esc(safeColor(c)||'#cccccc')}" style="width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer">${o.cnames?`<input data-bind="${q}.cnames.${k}" value="${esc(it.cnames?.[k]||'')}" placeholder="Name" maxlength="18" style="width:72px;border:0;font-size:12px;padding:2px 4px;background:transparent">`:''}<button class="ic" style="width:22px;height:22px;font-size:11px" data-act="col-del" data-i="${i}" data-j="${j}" data-k="${k}" title="Remove colour">✕</button></span>`).join('')}${(it.colors||[]).length<8?`<button class="btn sm" data-act="col-add" data-i="${i}" data-j="${j}">+ Colour</button>`:''}</div>` : ''}</div>`; }).join('') + `<button class="btn sm" data-act="it-add" data-i="${i}">+ Add ${o.label}</button>`;
 }
 function glPanel(sec, p){
 const gl = E.guests||[], seats = gl.reduce((n,g)=>n+g.allowed,0);
@@ -1123,7 +1134,7 @@ toast(`${E.guests.length} guests saved ✓`);
 'it-del': async (el) => { const sec = sectionIndex(el.dataset.i); if(await confirmBox('Remove this item?','Remove')){ sec.items.splice(+el.dataset.j,1); changed(true); } },
 'it-move': (el) => { const a = sectionIndex(el.dataset.i).items, j = +el.dataset.j, k = j + (+el.dataset.d); if(k<0 || k>=a.length) return; [a[j], a[k]] = [a[k], a[j]]; changed(true); },
 'col-add': (el) => { const it = sectionIndex(el.dataset.i).items[+el.dataset.j]; (it.colors ||= []).push('#c8a27a'); changed(true); },
-'col-del': (el) => { const it = sectionIndex(el.dataset.i).items[+el.dataset.j]; it.colors.splice(+el.dataset.k,1); changed(true); },
+'col-del': (el) => { const it = sectionIndex(el.dataset.i).items[+el.dataset.j], k = +el.dataset.k; if(it.cnames){ const names = Array.from({length:it.colors.length}, (_,x)=>it.cnames[x]||''); names.splice(k,1); it.cnames = names; } it.colors.splice(k,1); changed(true); },
 'pg-add': async (el) => {
 const sec = sectionIndex(el.dataset.i); if(!Array.isArray(sec.pages)){ sec.pages = sec.image ? [{id:uuid().slice(0,8), src:sec.image}] : []; sec.image=''; }
 const room = 10 - sec.pages.length; if(room<=0){ toast('The invitation holds up to 10 pages. Remove one to add another.','err'); return; }

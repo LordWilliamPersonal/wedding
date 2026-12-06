@@ -206,6 +206,8 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:10px}
 .ev{background:var(--bg);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:16px;padding:clamp(22px,4cqi,36px) 22px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .ev .tx-heading{font-size:clamp(24px,3.2cqi,32px)}
+.ev-ic{width:clamp(56px,7cqi,68px);height:clamp(56px,7cqi,68px);border-radius:50%;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);margin-bottom:2px}
+.ev-ic svg{width:52%;height:52%}
 .ev a.map{margin-top:6px;display:inline-block;padding:9px 18px;border:1px solid var(--accent);border-radius:99px;color:var(--accent);text-decoration:none;font:600 12px var(--f-body);letter-spacing:.15em;text-transform:uppercase}
 .ev a.map:hover{background:var(--accent);color:var(--bg)}
 .gal{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:clamp(6px,1.2cqi,14px);margin-top:10px}
@@ -454,6 +456,7 @@ if(vm) return `<div class="vid-wrap"><iframe src="https://player.vimeo.com/video
 const u = mediaUrl(s); if(!u) return '';
 return `<div class="vid-wrap"><video src="${esc(u)}" controls playsinline preload="metadata"></video></div>`;
 }
+const EV_ICONS = {church:'<path d="M12 2v5M9.5 4.5h5"/><path d="M12 7l-5 5v9h10v-9z"/><path d="M7 14H4v7h3M17 14h3v7h-3"/><path d="M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21"/><circle cx="12" cy="12.5" r="1.2"/>',dining:'<circle cx="12.5" cy="12.5" r="4"/><circle cx="12.5" cy="12.5" r="6.5" opacity=".45"/><path d="M3 3.5v4a1.5 1.5 0 0 0 3 0v-4M4.5 3.5V21"/><path d="M21.5 3.5c-1.5 0-2.5 2-2.5 4.5v4.5h2.5V21"/>',rings:'<circle cx="9" cy="14.5" r="5.5"/><circle cx="15" cy="14.5" r="5.5"/><path d="M12.5 6.5l1.5-2.5h2l1.5 2.5-2.5 2z"/>',cheers:'<path d="M4 3h5.5l-.6 5.2a2.2 2.2 0 0 1-4.3 0z"/><path d="M6.8 10.5V19M4.5 19h4.6"/><path d="M14.5 3H20l-.6 5.2a2.2 2.2 0 0 1-4.3 0z"/><path d="M17.2 10.5V19M14.9 19h4.6"/><path d="M11 2.5l1 1.5M13 2.5l-1 1.5"/>',camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'}; const EV_ICON_OPTS = [['','Auto (from the event name)'],['church','Church'],['dining','Dining / food'],['rings','Rings'],['cheers','Toast / party'],['camera','Photos'],['music','Music'],['none','No icon']]; const evIconKey = (it) => { if(it.icon) return it.icon; const t = String(it.title?.t||''); if(/ceremon|church|mass|chapel|wedding|vow/i.test(t)) return 'church'; if(/recep|dinner|dining|lunch|banquet|food|breakfast|meal/i.test(t)) return 'dining'; if(/party|after|cocktail|toast/i.test(t)) return 'cheers'; return 'rings'; }; function evIcon(it){ const k = evIconKey(it); const svg = EV_ICONS[k]; return svg ? `<div class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div>` : ''; }
 const orn = '<div class="orn"></div>';
 function renderSection(sec, i){
 const p = `sections.${i}`;
@@ -476,7 +479,7 @@ case 'events': {
 const items = (sec.items||[]).map((it,j)=>{
 const q = p+`.items.${j}`;
 const map = safeUrl(it.map) || (String(it.address?.t||'').trim() ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it.venue?.t||'')+' '+it.address.t) : '');
-return `<div class="ev">${tx(q+'.title',it.title,'h3')}${tx(q+'.time',it.time)}${orn}${tx(q+'.venue',it.venue)}${tx(q+'.address',it.address)}${map?`<a class="map" href="${esc(map)}" target="_blank" rel="noopener">View map</a>`:''}</div>`;
+return `<div class="ev">${evIcon(it)}${tx(q+'.title',it.title,'h3')}${tx(q+'.time',it.time)}${orn}${tx(q+'.venue',it.venue)}${tx(q+'.address',it.address)}${map?`<a class="map" href="${esc(map)}" target="_blank" rel="noopener">View map</a>`:''}</div>`;
 }).join('');
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="evs">${items}</div>`);
 }
@@ -778,7 +781,7 @@ h += `<label class="field" style="margin-top:12px">Photo position<select data-bi
 break;
 case 'events':
 h += (sec.items||[]).map((it,j)=>`<div class="sub"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(it.title?.t||'Event')}</b><button class="btn sm ghost danger" data-act="ev-del" data-i="${i}" data-j="${j}">Remove</button></div>
-<label class="field" style="margin:8px 0 0">Map link (optional — otherwise we use the address)<input data-bind="${p}.items.${j}.map" value="${esc(it.map||'')}" placeholder="https://maps.app.goo.gl/…"></label></div>`).join('');
+<label class="field" style="margin:8px 0 0">Icon<select data-bind="${p}.items.${j}.icon">${EV_ICON_OPTS.map(([v,l])=>`<option value="${v}" ${(it.icon||'')===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="field" style="margin:8px 0 0">Map link (optional — otherwise we use the address)<input data-bind="${p}.items.${j}.map" value="${esc(it.map||'')}" placeholder="https://maps.app.goo.gl/…"></label></div>`).join('');
 h += `<button class="btn sm" data-act="ev-add" data-i="${i}">+ Add event</button>`;
 break;
 case 'gallery':

@@ -248,6 +248,47 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .inv-ctl button:disabled{opacity:.35;cursor:default}
 .inv-ctl button:hover:not(:disabled){background:rgba(255,255,255,.2)}
 .inv-ctl span{padding:0 4px}
+.ent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4cqi,42px) clamp(16px,4cqi,48px);margin-top:10px}
+.ent-g{display:flex;flex-direction:column;gap:8px}
+.ent-g .tx-body{line-height:1.75}
+@container (max-width:520px){.ent{grid-template-columns:1fr}}
+.tl{position:relative;margin-top:16px;display:flex;flex-direction:column;gap:clamp(28px,4cqi,46px)}
+.tl::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.tl-it{position:relative;width:50%;padding-right:clamp(22px,4cqi,44px);text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.tl-it:nth-child(even){margin-left:50%;padding-right:0;padding-left:clamp(22px,4cqi,44px);text-align:left;align-items:flex-start}
+.tl-it::after{content:"";position:absolute;top:6px;right:-6px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.tl-it:nth-child(even)::after{right:auto;left:-5px}
+.tl-it .tx{width:100%}
+.tl-img{border:0;padding:0;background:var(--alt);width:min(100%,320px);aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:zoom-in;margin-bottom:4px}
+.tl-img img{width:100%;height:100%;object-fit:cover;display:block}
+.tl-it .tx-heading,.pr-tx .tx-heading,.dc-g .tx-heading,.gift .tx-heading,.rem-c .tx-heading{font-size:clamp(20px,2.6cqi,26px)}
+@container (max-width:640px){.tl::before{left:6px}.tl-it,.tl-it:nth-child(even){width:auto;margin-left:0;padding:0 0 0 30px;text-align:left;align-items:flex-start}.tl-it::after,.tl-it:nth-child(even)::after{left:1px;right:auto}}
+.prog{margin:10px auto 0;max-width:680px;width:100%;display:flex;flex-direction:column;gap:clamp(20px,3cqi,30px);text-align:left}
+.pr-it{display:grid;grid-template-columns:minmax(78px,120px) 22px minmax(0,1fr);gap:clamp(10px,2cqi,18px);align-items:start}
+.pr-time .tx{text-align:right;padding-top:5px}
+.pr-dot{position:relative;align-self:stretch}
+.pr-dot::before{content:"";position:absolute;left:50%;top:0;bottom:calc(-1 * clamp(20px,3cqi,30px));width:1px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.pr-it:last-child .pr-dot::before{bottom:0}
+.pr-dot::after{content:"";position:absolute;left:50%;top:6px;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--accent)}
+.pr-tx{display:flex;flex-direction:column;gap:6px}
+.dc,.gifts,.rem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:10px}
+.dc-g,.gift,.rem-c{background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:16px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.rem-c{align-items:stretch}
+.sw-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.swatch{width:42px;height:42px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.gift-qr{border:0;padding:10px;background:#fff;border-radius:12px;width:100%;max-width:220px;aspect-ratio:1;cursor:zoom-in;display:block}
+.gift-qr img{width:100%;height:100%;object-fit:contain;display:block}
+.gift-ph{width:100%;max-width:220px;aspect-ratio:1;border:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:12px;display:grid;place-items:center;font-size:13px;opacity:.7;padding:12px}
+.intro{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at center,var(--bg) 30%,var(--alt));transition:opacity .9s ease,visibility .9s;text-align:center;overflow:auto}
+.intro.gone{opacity:0;visibility:hidden}
+.intro-in{display:flex;flex-direction:column;align-items:center;gap:14px;animation:introIn 1.2s ease both}
+@keyframes introIn{from{opacity:0;transform:translateY(14px)}}
+.intro-mono{width:150px;height:150px;border-radius:50%;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--f-head);font-size:50px;color:var(--accent);box-shadow:inset 0 0 0 6px var(--bg),inset 0 0 0 7px color-mix(in srgb,var(--accent) 45%,transparent)}
+.intro-mono i{width:1px;height:56px;background:var(--accent)}
+.intro-k{font-family:var(--f-script);font-size:clamp(30px,7vw,46px);color:var(--heading);margin-top:6px;line-height:1.2}
+.intro-n{font-family:var(--f-head);font-size:clamp(34px,8vw,64px);color:var(--accent);line-height:1.1}
+.intro-d{font:600 12px var(--f-body);letter-spacing:.25em;text-transform:uppercase;color:var(--text);border-top:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent);padding:9px 18px}
+.intro-btn{margin-top:16px;padding:15px 30px;border:0;border-radius:99px;background:var(--accent);color:#fff;font:600 13px var(--f-body);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;animation:pulse 2.4s infinite}
 .gal-empty{border:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:40px 16px;font-size:14px;opacity:.75}
 @container (max-width:600px){.gal{--cols:2 !important}}
 .vid-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
@@ -361,7 +402,7 @@ midnight:  {name:'Midnight Gold', bg:'#141a2b', alt:'#1c2439', text:'#d9d6cf', h
 terracotta:{name:'Terracotta',    bg:'#fdf6f0', alt:'#f5e3d6', text:'#5a3e33', heading:'#4a2e22', accent:'#bf643c', fHead:'EB Garamond', fBody:'Poppins', fScript:'Dancing Script'},
 dusk:      {name:'Dusty Blue',    bg:'#f5f7fa', alt:'#e3e9f1', text:'#3e4756', heading:'#2c3646', accent:'#6f88a8', fHead:'Libre Baskerville', fBody:'Lato', fScript:'Great Vibes'},
 };
-const SECTION_TYPES = {hero:'Cover', countdown:'Countdown', story:'Our story', events:'Event details', gallery:'Photo gallery', video:'Video', text:'Text block', invite:'Invitation', rsvp:'RSVP form'};
+const SECTION_TYPES = {hero:'Cover', countdown:'Countdown', story:'Our story', events:'Event details', gallery:'Photo gallery', video:'Video', text:'Text block', invite:'Invitation', entourage:'Entourage', moments:'Memory lane (timeline)', program:'Wedding program', dress:'Dress code', gifts:'Gifts / QR codes', reminders:'Reminders', rsvp:'RSVP form'};
 function T(t, r='body', s={}){ return {t, r, s}; }
 function ev(title, time, venue, addr){ return {id:uuid().slice(0,8), title:T(title,'heading'), time:T(time,'label'), venue:T(venue,'body',{bold:true}), address:T(addr,'body'), map:''}; }
 function newSection(type, site){
@@ -374,19 +415,37 @@ case 'story': return {...base, nav:'Our Story', heading:T('Our Story','heading')
 case 'events': return {...base, nav:'Details', bgMode:'alt', heading:T('The Celebration','heading'), items:[ev('Ceremony','3:00 PM','Church or venue name','Street, City'), ev('Reception','6:00 PM','Reception venue','Street, City')]};
 case 'gallery': return {...base, nav:'Gallery', heading:T('Moments','heading'), images:[], cols:3};
 case 'video': return {...base, nav:'Video', heading:T('Our Film','heading'), caption:T('','body'), src:''};
+case 'entourage': return {...base, nav:'Entourage', heading:T('The Entourage','heading'), items:[['Parents of the Groom','Mr. Full Name\nMrs. Full Name'],['Parents of the Bride','Mr. Full Name\nMrs. Full Name'],['Principal Sponsors','Mr. & Mrs. Full Name\nMr. & Mrs. Full Name\nMr. & Mrs. Full Name'],['Principal Sponsors','Mr. & Mrs. Full Name\nMr. & Mrs. Full Name\nMr. & Mrs. Full Name'],['Best Man','Full Name'],['Maid of Honor','Full Name'],['Groomsmen','Full Name\nFull Name\nFull Name'],['Bridesmaids','Full Name\nFull Name\nFull Name'],['Candle Sponsors','Full Name\nFull Name'],['Veil Sponsors','Full Name\nFull Name'],['Cord Sponsors','Full Name\nFull Name'],['Bearers','Ring: Full Name\nCoin (Arrhae): Full Name\nBible: Full Name'],['Flower Girls','Full Name\nFull Name']].map(([a,b])=>newItem('entourage',a,b))};
+case 'moments': return {...base, nav:'Memory Lane', heading:T('Memory Lane','heading'), items:[['First meeting','Where it all began.'],['First date','One coffee, hours of conversation.'],['The proposal','A simple question. A life-changing yes.']].map(([a,b])=>newItem('moments',a,b))};
+case 'program': return {...base, nav:'Program', bgMode:'alt', heading:T('Wedding Timeline','heading'), items:[['1:00 PM','Arrival','Enjoy refreshments, sign the guestbook and take photos.'],['2:00 PM','Ceremony','The moment we’ve all been waiting for.'],['4:30 PM','Snacks & Snapshots','Light bites and photos with the couple.'],['6:00 PM','Dinner & Program','Dinner, toasts and heartfelt moments.'],['8:00 PM','Party','Let’s dance the night away!']].map(([a,b,c])=>newItem('program',b,c,a))};
+case 'dress': return {...base, nav:'Dress Code', heading:T('Dress Code','heading'), body:T('Formal attire. Please wear any of the shades below to match our wedding palette.','body'), items:[newItem('dress','Principal Sponsors','Barong / suit and long gowns.',['#5a1f2b','#7b2d3a','#4b3621','#6f4e37']), newItem('dress','Gentlemen','Suit or long sleeves with tie.',['#1f1f1f','#36454f','#4b3621']), newItem('dress','Ladies','Long or cocktail dress.',['#c9a9a6','#e8c4b8','#f2d4c4','#c68e6b'])]};
+case 'gifts': return {...base, nav:'Gifts', bgMode:'alt', heading:T('Gifts','heading'), body:T('Your presence is the greatest gift of all. If you wish to bless us further, you may scan a QR code below.','body'), items:[newItem('gifts','GCash','Account Name\n0917 000 0000'), newItem('gifts','Bank Transfer','Bank · Account Name\n0000 0000 0000')]};
+case 'reminders': return {...base, nav:'Reminders', heading:T('Gentle Reminders','heading'), body:T('','body'), items:[['Named guests only','Due to venue capacity, invitations are reserved for the guests named on the invitation.'],['Adults-only celebration','We love your little ones, but this will be an adults-only evening.'],['Unplugged ceremony','Please keep phones and cameras away during the ceremony — our photographer has it covered.']].map(([a,b])=>newItem('reminders',a,b))};
 case 'invite': return {...base, nav:'Invitation', heading:T('Our Invitation','heading'), body:T('','body'), image:'', pages:[]};
 case 'text': return {...base, heading:T('Dress Code','heading'), body:T('Formal attire. Our motif is sage green and ivory.','body')};
 case 'rsvp': return {...base, nav:'RSVP', bgMode:'alt', heading:T('RSVP','heading'), body:T('Kindly let us know if you can celebrate with us.','body'), askMeal:false, meals:'Beef, Fish, Vegetarian', maxGuests:2, thanks:'Thank you! Your response has been received.'};
 }
 }
+function newItem(type, a, b, c){
+const id = uuid().slice(0,8);
+switch(type){
+case 'entourage': return {id, title:T(a||'Group name','label'), names:T(b||'Full Name\nFull Name','body')};
+case 'moments': return {id, date:T('Month Day, Year','label'), title:T(a||'A special moment','heading'), text:T(b||'Describe this moment.','body'), image:''};
+case 'program': return {id, time:T(c||'4:00 PM','label'), title:T(a||'Program item','heading'), text:T(b||'What happens at this time.','body')};
+case 'dress': return {id, title:T(a||'Guests','heading'), text:T(b||'','body'), colors:c||['#e8d5c4','#c8a27a','#8b5e3c']};
+case 'gifts': return {id, title:T(a||'Gift option','heading'), text:T(b||'Account name\nAccount number','body'), image:''};
+case 'reminders': return {id, title:T(a||'Reminder','heading'), text:T(b||'Details for your guests.','body')};
+}
+return {id};
+}
 function defaultSite(a, b, date, themeKey='ivory'){
 const site = {id:uuid(), slug:slugify(`${a}-and-${b}`), published:false, names:{a,b}, date, theme:{...THEMES[themeKey]}, music:{src:'', name:'', autoplay:true}, seo:{title:'', desc:''}, sections:[]};
-site.sections = ['hero','countdown','story','events','gallery','video','rsvp'].map(t => newSection(t, site));
+site.sections = ['hero','countdown','story','moments','events','program','entourage','gallery','video','dress','gifts','reminders','rsvp'].map(t => newSection(t, site));
 return site;
 }
 function migrate(site){
 site.names ||= {a:'',b:''}; site.music ||= {src:'',name:'',autoplay:true}; site.seo ||= {title:'',desc:''};
-site.theme = {...THEMES.ivory, ...(site.theme||{})}; site.sections ||= [];
+site.theme = {...THEMES.ivory, ...(site.theme||{})}; site.sections ||= []; site.intro ||= {on:true};
 return site;
 }
 /* ---------------- storage backends ---------------- */
@@ -564,6 +623,18 @@ return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${v || '<div clas
 }
 case 'text':
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}`);
+case 'entourage':
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="ent">${(sec.items||[]).map((it,j)=>`<div class="ent-g">${tx(`${p}.items.${j}.title`,it.title,'h3')}${tx(`${p}.items.${j}.names`,it.names)}</div>`).join('')}</div>`);
+case 'moments': { let k = 0;
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="tl">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`, u = mediaUrl(it.image); return `<div class="tl-it">${u?`<button type="button" class="tl-img" data-lb="${k++}" aria-label="Open photo"><img src="${esc(u)}" alt="" loading="lazy"></button>`:''}${tx(q+'.date',it.date)}${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`); }
+case 'program':
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="prog">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`; return `<div class="pr-it"><div class="pr-time">${tx(q+'.time',it.time)}</div><div class="pr-dot"></div><div class="pr-tx">${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div></div>`; }).join('')}</div>`);
+case 'dress':
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}<div class="dc">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`; return `<div class="dc-g">${tx(q+'.title',it.title,'h3')}<div class="sw-row">${(it.colors||[]).map(c=>safeColor(c)?`<span class="swatch" style="background:${c}" title="${c}"></span>`:'').join('')}</div>${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`);
+case 'gifts': { let k = 0;
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}<div class="gifts">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`, u = mediaUrl(it.image); return `<div class="gift">${u?`<button type="button" class="gift-qr" data-lb="${k++}" aria-label="Enlarge QR code"><img src="${esc(u)}" alt="QR code" loading="lazy"></button>`:(R.edit?'<div class="gift-ph">Upload the QR code in the panel</div>':'')}${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`); }
+case 'reminders':
+return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}<div class="rem">${(sec.items||[]).map((it,j)=>{ const q = `${p}.items.${j}`; return `<div class="rem-c">${tx(q+'.title',it.title,'h3')}${tx(q+'.text',it.text)}</div>`; }).join('')}</div>`);
 case 'invite': {
 const pgs = (Array.isArray(sec.pages) ? sec.pages : (sec.image ? [{src:sec.image}] : [])).map((pg,j)=>({u:mediaUrl(pg.src), j})).filter(x=>x.u);
 if(!pgs.length && !R.edit) return '';
@@ -603,7 +674,8 @@ const nav = `<nav class="s-nav"><div class="mono">${esc(a.charAt(0))} &amp; ${es
 const secs = site.sections.map((s,i)=> (s.visible||edit) ? renderSection(s,i) : '').join('');
 const music = (!edit && mediaUrl(site.music?.src)) ? `<button class="music-btn" type="button" aria-label="Play music" title="Play / pause music">♫</button><audio class="bg-music" src="${esc(mediaUrl(site.music.src))}" loop preload="none"></audio>` : '';
 const foot = `<footer class="s-foot"><div class="mono">${esc(a)} &amp; ${esc(b)}</div><div class="tx-label" style="margin-top:6px">${esc(fmtDate(site.date))}</div><small>Made with ♥ on <a href="${esc(CONFIG.BASE_PATH)}/#/">EverAfter</a></small></footer>`;
-return `<div class="site ${edit?'is-edit':''}" style="${vars}">${nav}${secs}${foot}${music}</div>`;
+const intro = (!edit && site.intro?.on !== false) ? `<div class="intro" role="dialog" aria-label="Wedding invitation"><div class="intro-in"><div class="intro-mono"><span>${esc(a.charAt(0))}</span><i></i><span>${esc(b.charAt(0))}</span></div><div class="intro-k">${esc(site.intro?.kicker||'The Wedding of')}</div><div class="intro-n">${esc(a)} &amp; ${esc(b)}</div><div class="intro-d">${esc(fmtDate(site.date))}</div><button type="button" class="intro-btn">${esc(site.intro?.button || (mediaUrl(site.music?.src) ? 'Open invitation ♫' : 'Open invitation'))}</button></div></div>` : '';
+return `<div class="site ${edit?'is-edit':''}" style="${vars}">${nav}${secs}${foot}${music}${intro}</div>`;
 }
 /* timers (countdown) */
 let cdTimer = null;
@@ -623,9 +695,10 @@ function wirePublic(root, site, {preview=false}={}){
 startCountdown(root);
 root.addEventListener('click', e=>{
 const sc = e.target.closest('[data-scroll]'); if(sc){ root.querySelector('#'+CSS.escape(sc.dataset.scroll))?.scrollIntoView({behavior:'smooth'}); return; }
-const lb = e.target.closest('[data-lb]'); if(lb){ const g = lb.closest('.gal, .inv-book'); openLightbox($$('img',g).map(i=>i.src), +lb.dataset.lb); }
+const lb = e.target.closest('[data-lb]'); if(lb){ const g = lb.closest('.gal, .inv-book, .gifts, .tl'); openLightbox($$('img',g).map(i=>i.src), +lb.dataset.lb); }
 });
 const btn = $('.music-btn', root), audio = $('.bg-music', root);
+const intro = $('.intro', root); if(intro){ const html = document.documentElement; html.style.overflow = 'hidden'; $('.intro-btn', intro).addEventListener('click', () => { intro.classList.add('gone'); html.style.overflow = ''; if(audio) audio.play().catch(()=>{}); setTimeout(()=>intro.remove(), 1000); }); }
 if(btn && audio){
 const sync = () => { btn.classList.toggle('playing', !audio.paused); btn.textContent = audio.paused ? '♫' : '❚❚'; };
 btn.addEventListener('click', e=>{ e.stopPropagation(); audio.paused ? audio.play().catch(()=>{}) : audio.pause(); });
@@ -925,6 +998,12 @@ h += inp('Thank-you message', `${p}.thanks`);
 h += `<a class="btn sm" href="#/rsvps/${esc(E.site.id)}">View responses →</a>`;
 break;
 case 'invite': { const pc = Array.isArray(sec.pages) ? sec.pages.length : (sec.image?1:0); h += `<p class="hint">${pc} of 10 pages. 5–10 pages work best. Guests swipe or use the arrows to turn pages, and can tap a page to view it full screen.</p>${pc<10?`<button class="btn sm" data-act="pg-add" data-i="${i}">⬆ Add pages</button>`:''}<p class="hint" style="margin-top:8px">To reorder or remove a page, use the ‹ › and ✕ buttons on it in the preview.</p>`; break; }
+case 'entourage': h += `<p class="hint">Click a group name or the names on the page to edit them — one name per line. Groups sit two per row, so keep pairs together (e.g. Groomsmen, then Bridesmaids).</p>` + itemsPanel(sec, i, {label:'group'}); break;
+case 'moments': h += `<p class="hint">Click the date, title or text on the page to edit it. Add a photo to any moment.</p>` + itemsPanel(sec, i, {label:'moment', img:'photo'}); break;
+case 'program': h += `<p class="hint">Click the time, title or description on the page to edit it.</p>` + itemsPanel(sec, i, {label:'program item'}); break;
+case 'dress': h += `<p class="hint">Click the text on the page to edit it. Pick the colours for each group below.</p>` + itemsPanel(sec, i, {label:'group', colors:true}); break;
+case 'gifts': h += `<p class="hint">Upload a QR code (GCash, Maya, bank) for each option. Guests can tap a QR code to enlarge it.</p>` + itemsPanel(sec, i, {label:'gift option', img:'QR code'}); break;
+case 'reminders': h += `<p class="hint">Click a reminder on the page to edit it.</p>` + itemsPanel(sec, i, {label:'reminder'}); break;
 case 'countdown': h += `<p class="hint">Counts down to the wedding date set above.</p>`; break;
 }
 if(sec.type!=='hero'){
@@ -933,6 +1012,10 @@ if(sec.bgMode==='custom') h += `<div class="colors" style="margin-bottom:12px"><
 }
 h += `<label class="field">Menu label (leave empty to hide from menu)<input data-bind="${p}.nav" value="${esc(sec.nav||'')}" maxlength="20"></label>`;
 return h;
+}
+function itemsPanel(sec, i, o){
+const items = sec.items||[], n = items.length;
+return items.map((it,j)=>{ const q = `sections.${i}.items.${j}`; return `<div class="sub"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(it.title?.t||o.label).split('\n')[0].slice(0,40))}</b><span class="row" style="gap:0;flex-wrap:nowrap"><button class="ic" data-act="it-move" data-i="${i}" data-j="${j}" data-d="-1" title="Move up" ${j===0?'disabled':''}>${ICON.up}</button><button class="ic" data-act="it-move" data-i="${i}" data-j="${j}" data-d="1" title="Move down" ${j===n-1?'disabled':''}>${ICON.down}</button><button class="ic" data-act="it-del" data-i="${i}" data-j="${j}" title="Remove">${ICON.del}</button></span></div>${o.img ? `${mediaBox(it.image,'image',`data-act="clear" data-path="${q}.image"`)}<button class="btn sm" style="margin-top:6px" data-act="upload" data-path="${q}.image" data-accept="image/*">⬆ ${it.image?'Replace':'Upload'} ${o.img}</button>` : ''}${o.colors ? `<div class="row" style="margin-top:8px;gap:6px">${(it.colors||[]).map((c,k)=>`<span style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:2px 2px 2px 4px"><input type="color" data-bind="${q}.colors.${k}" value="${esc(safeColor(c)||'#cccccc')}" style="width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer"><button class="ic" style="width:22px;height:22px;font-size:11px" data-act="col-del" data-i="${i}" data-j="${j}" data-k="${k}" title="Remove colour">✕</button></span>`).join('')}${(it.colors||[]).length<8?`<button class="btn sm" data-act="col-add" data-i="${i}" data-j="${j}">+ Colour</button>`:''}</div>` : ''}</div>`; }).join('') + `<button class="btn sm" data-act="it-add" data-i="${i}">+ Add ${o.label}</button>`;
 }
 function glPanel(sec, p){
 const gl = E.guests||[], seats = gl.reduce((n,g)=>n+g.allowed,0);
@@ -967,7 +1050,7 @@ return `<div class="pg"><h3>Theme</h3><div class="themes">${Object.entries(THEME
 <label class="field">Names &amp; script<select data-bind="theme.fScript">${fontOptions(t.fScript)}</select></label>
 <label class="field">Headings<select data-bind="theme.fHead">${fontOptions(t.fHead)}</select></label>
 <label class="field">Body text<select data-bind="theme.fBody">${fontOptions(t.fBody)}</select></label></div>
-<div class="pg"><h3>Custom text styling</h3><p class="hint">Text you styled individually keeps its own font and colour. Reset to make everything follow the theme again.</p><button class="btn sm" data-act="reset-styles">Reset all text styles</button></div>`;
+<div class="pg"><h3>Opening screen</h3><label class="check" style="align-items:flex-start"><input type="checkbox" data-bind="intro.on" ${E.site.intro?.on!==false?'checked':''} style="margin-top:3px"> Show a welcome screen with your monogram and an “Open invitation” button (it also starts the music)</label>${inp('Small heading','intro.kicker','placeholder="The Wedding of" maxlength="40"')}${inp('Button text','intro.button','placeholder="Open invitation" maxlength="30"')}</div><div class="pg"><h3>Custom text styling</h3><p class="hint">Text you styled individually keeps its own font and colour. Reset to make everything follow the theme again.</p><button class="btn sm" data-act="reset-styles">Reset all text styles</button></div>`;
 }
 function pMusic(){
 const m = E.site.music;
@@ -1017,6 +1100,11 @@ const sec = E.site.sections.find(s=>s.type==='rsvp'); if(sec && !sec.useGuestLis
 toast(`${E.guests.length} guests saved ✓`);
 },
 'gl-view': () => guestModal(),
+'it-add': (el) => { const sec = sectionIndex(el.dataset.i); (sec.items ||= []).push(newItem(sec.type)); changed(true); },
+'it-del': async (el) => { const sec = sectionIndex(el.dataset.i); if(await confirmBox('Remove this item?','Remove')){ sec.items.splice(+el.dataset.j,1); changed(true); } },
+'it-move': (el) => { const a = sectionIndex(el.dataset.i).items, j = +el.dataset.j, k = j + (+el.dataset.d); if(k<0 || k>=a.length) return; [a[j], a[k]] = [a[k], a[j]]; changed(true); },
+'col-add': (el) => { const it = sectionIndex(el.dataset.i).items[+el.dataset.j]; (it.colors ||= []).push('#c8a27a'); changed(true); },
+'col-del': (el) => { const it = sectionIndex(el.dataset.i).items[+el.dataset.j]; it.colors.splice(+el.dataset.k,1); changed(true); },
 'pg-add': async (el) => {
 const sec = sectionIndex(el.dataset.i); if(!Array.isArray(sec.pages)){ sec.pages = sec.image ? [{id:uuid().slice(0,8), src:sec.image}] : []; sec.image=''; }
 const room = 10 - sec.pages.length; if(room<=0){ toast('The invitation holds up to 10 pages. Remove one to add another.','err'); return; }
@@ -1043,7 +1131,7 @@ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['�
 'preview': () => {
 const ov = document.createElement('div'); ov.className = 'pv-ov'; ov.innerHTML = renderSite(E.site, false);
 const close = document.createElement('button'); close.className = 'btn primary pv-close'; close.textContent = '✕ Close preview';
-close.onclick = () => { ov.querySelector('.bg-music')?.pause(); ov.remove(); close.remove(); startCountdown($('#preview')); };
+close.onclick = () => { ov.querySelector('.bg-music')?.pause(); ov.remove(); close.remove(); document.documentElement.style.overflow=''; startCountdown($('#preview')); };
 document.body.append(ov, close); wirePublic(ov, E.site, {preview:true});
 },
 'open-sec': (el) => { E.open = E.open===el.dataset.id ? null : el.dataset.id; renderPanel(); if(E.open) $('#preview #s-'+CSS.escape(E.open))?.scrollIntoView({behavior:'smooth', block:'start'}); },
@@ -1145,7 +1233,7 @@ ROUTER
 async function route(){
 clearInterval(cdTimer);
 if(saveTimer) await saveNow();
-$$('.pv-ov,.pv-close,.modal-bg,.lb').forEach(x=>x.remove());
+$$('.pv-ov,.pv-close,.modal-bg,.lb').forEach(x=>x.remove()); document.documentElement.style.overflow='';
 const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean).map(decodeURIComponent);
 try{
 if(!parts.length){ const s = pathSlug(); if(s) return await viewPublic(s); }

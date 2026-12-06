@@ -226,7 +226,7 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .vid-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
 .vid-wrap video,.vid-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .rsvp-form{max-width:540px;width:100%;margin:10px auto 0;display:flex;flex-direction:column;gap:14px;text-align:left}
-.rsvp-form label.l{font:600 12px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--heading);display:flex;flex-direction:column;gap:6px}
+.rsvp-form label.l,.rsvp-form div.l{font:600 12px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--heading);display:flex;flex-direction:column;gap:6px}
 .rsvp-form input[type=text],.rsvp-form input[type=email],.rsvp-form select,.rsvp-form textarea{width:100%;padding:13px 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px;background:var(--bg);color:var(--text);font:15px var(--f-body);letter-spacing:0;text-transform:none}
 .rsvp-form textarea{min-height:90px;resize:vertical}
 .rsvp-form input:focus,.rsvp-form select:focus,.rsvp-form textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent)}
@@ -241,6 +241,17 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .rsvp-thanks{padding:30px 16px;border:1px solid var(--accent);border-radius:16px;max-width:540px;margin:10px auto 0;font-size:17px;line-height:1.7}
 .rsvp-thanks .big{font-family:var(--f-script);font-size:44px;color:var(--accent);display:block;line-height:1.2}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.gsearch{position:relative}
+.gsugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:30;overflow:hidden}
+.gsugg:empty{display:none}
+.gsugg button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid color-mix(in srgb,var(--accent) 15%,transparent);background:none;font:15px var(--f-body);color:var(--text);cursor:pointer;text-transform:none;letter-spacing:0}
+.gsugg button:last-child{border-bottom:0}
+.gsugg button:hover,.gsugg button:focus{background:color-mix(in srgb,var(--accent) 12%,transparent);outline:0}
+.gsugg small{opacity:.65;white-space:nowrap;font-size:13px}
+.gsugg .none{padding:13px 14px;font:14px/1.5 var(--f-body);opacity:.8;text-transform:none;letter-spacing:0}
+.gpicked{padding:13px 15px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);font:15px/1.6 var(--f-body);color:var(--text)}
+.gpicked[hidden]{display:none}
+.wait summary{cursor:pointer;font-weight:600;margin:22px 0 10px;font-size:15px}
 .s-foot{padding:48px 20px 90px;text-align:center;border-top:1px solid color-mix(in srgb,var(--accent) 20%,transparent)}
 .s-foot .mono{font-family:var(--f-script);font-size:44px;color:var(--accent);line-height:1.2}
 .s-foot small{display:block;margin-top:10px;opacity:.6;font-size:12px;letter-spacing:.1em}
@@ -359,11 +370,12 @@ await Promise.all([...refs].map(r => backend.resolveMedia(r)));
 }
 const idb = {
 _db:null,
-open(){ return this._db ||= new Promise((res,rej)=>{ const r=indexedDB.open('everafter',1); r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('sites',{keyPath:'id'}); d.createObjectStore('media',{keyPath:'id'}); d.createObjectStore('rsvps',{keyPath:'id'}).createIndex('site','siteId'); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+open(){ return this._db ||= new Promise((res,rej)=>{ const r=indexedDB.open('everafter',2); r.onupgradeneeded=()=>{ const d=r.result, has=(n)=>d.objectStoreNames.contains(n); if(!has('sites')) d.createObjectStore('sites',{keyPath:'id'}); if(!has('media')) d.createObjectStore('media',{keyPath:'id'}); if(!has('rsvps')) d.createObjectStore('rsvps',{keyPath:'id'}).createIndex('site','siteId'); if(!has('guests')) d.createObjectStore('guests',{keyPath:'id'}).createIndex('site','siteId'); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
 async run(store, mode, fn){ const d=await this.open(); return new Promise((res,rej)=>{ const t=d.transaction(store,mode); let out; const rq=fn(t.objectStore(store)); if(rq) rq.onsuccess=()=>{ out=rq.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
 get(s,k){ return this.run(s,'readonly',o=>o.get(k)); }, all(s){ return this.run(s,'readonly',o=>o.getAll()); },
 put(s,v){ return this.run(s,'readwrite',o=>o.put(v)); }, del(s,k){ return this.run(s,'readwrite',o=>o.delete(k)); },
 byIndex(s,i,k){ return this.run(s,'readonly',o=>o.index(i).getAll(k)); },
+async bulk(s, fn){ const d=await this.open(); return new Promise((res,rej)=>{ const t=d.transaction(s,'readwrite'); fn(t.objectStore(s)); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
 };
 const LocalBackend = {
 mode:'local',
@@ -372,14 +384,19 @@ user(){ return {id:'local', email:'Demo mode'}; },
 async listMySites(){ return (await idb.all('sites')).map(migrate).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)); },
 async getSite(id){ const s=await idb.get('sites',id); return s && migrate(s); },
 async saveSite(site){ site.updatedAt=Date.now(); await idb.put('sites', clone(site)); },
-async deleteSite(id){ await idb.del('sites',id); for(const r of await idb.byIndex('rsvps','site',id)) await idb.del('rsvps',r.id); },
+async deleteSite(id){ await idb.del('sites',id); for(const r of await idb.byIndex('rsvps','site',id)) await idb.del('rsvps',r.id); for(const g of await idb.byIndex('guests','site',id)) await idb.del('guests',g.id); },
 async slugAvailable(slug,id){ return !(await idb.all('sites')).some(s=>s.slug===slug && s.id!==id); },
 async getPublishedBySlug(slug){ const s=(await idb.all('sites')).find(s=>s.slug===slug); return s ? migrate(s) : null; },
 async uploadMedia(file){ const id=uuid(); await idb.put('media',{id, blob:file, name:file.name, type:file.type}); return 'idb:'+id; },
 async resolveMedia(src){ if(!src.startsWith('idb:')) return src; if(mediaCache[src]) return mediaCache[src]; const m=await idb.get('media',src.slice(4)); return m ? (mediaCache[src]=URL.createObjectURL(m.blob)) : ''; },
-async addRsvp(siteId, r){ await idb.put('rsvps',{...r, id:uuid(), siteId, created_at:new Date().toISOString()}); },
+async addRsvp(siteId, r){ if(r.guest_id && (await idb.byIndex('rsvps','site',siteId)).some(x=>x.guest_id===r.guest_id)) throw new Error('Already responded'); await idb.put('rsvps',{...r, id:uuid(), siteId, created_at:new Date().toISOString()}); },
 async listRsvps(siteId){ return (await idb.byIndex('rsvps','site',siteId)).sort((a,b)=>b.created_at.localeCompare(a.created_at)); },
 async deleteRsvp(id){ await idb.del('rsvps',id); },
+async listGuests(siteId){ return (await idb.byIndex('guests','site',siteId)).sort((a,b)=>a.name.localeCompare(b.name)); },
+async replaceGuests(siteId, rows){ const old = await this.listGuests(siteId); await idb.bulk('guests', s=>{ old.forEach(g=>s.delete(g.id)); rows.forEach(g=>s.put({id:uuid(), siteId, name:g.name, allowed:g.allowed})); }); return this.listGuests(siteId); },
+async addGuest(siteId, g){ await idb.put('guests',{id:uuid(), siteId, name:g.name, allowed:g.allowed}); },
+async deleteGuest(id){ await idb.del('guests',id); },
+async searchGuests(siteId, q){ const rs = await this.listRsvps(siteId); return matchGuests(await this.listGuests(siteId), q).map(g=>({id:g.id, name:g.name, allowed:g.allowed, responded: rs.some(r=>r.guest_id===g.id)})); },
 };
 const CloudBackend = {
 mode:'cloud', sb:null, _user:null,
@@ -406,7 +423,30 @@ async resolveMedia(src){ return src; },
 async addRsvp(siteId, r){ const { error } = await this.sb.from('rsvps').insert({site_id:siteId, ...r}); if(error) throw error; },
 async listRsvps(siteId){ const { data, error } = await this.sb.from('rsvps').select('*').eq('site_id', siteId).order('created_at',{ascending:false}); if(error) throw error; return data; },
 async deleteRsvp(id){ const { error } = await this.sb.from('rsvps').delete().eq('id', id); if(error) throw error; },
+async listGuests(siteId){ const { data, error } = await this.sb.from('guests').select('id,name,allowed').eq('site_id', siteId).order('name').range(0,4999); if(error) throw error; return data; },
+async replaceGuests(siteId, rows){ let { error } = await this.sb.from('guests').delete().eq('site_id', siteId); if(error) throw error; for(let k=0;k<rows.length;k+=500){ ({ error } = await this.sb.from('guests').insert(rows.slice(k,k+500).map(g=>({site_id:siteId, name:g.name, allowed:g.allowed})))); if(error) throw error; } return this.listGuests(siteId); },
+async addGuest(siteId, g){ const { error } = await this.sb.from('guests').insert({site_id:siteId, name:g.name, allowed:g.allowed}); if(error) throw error; },
+async deleteGuest(id){ const { error } = await this.sb.from('guests').delete().eq('id', id); if(error) throw error; },
+async searchGuests(siteId, q){ const { data, error } = await this.sb.rpc('search_guests', {p_site:siteId, p_q:q}); if(error) throw error; return data||[]; },
 };
+function matchGuests(list, q){ q = String(q||'').replace(/\s+/g,' ').trim().toLowerCase(); if(q.length<3) return []; return list.filter(g=>{ const n=g.name.toLowerCase(); return n.startsWith(q) || n.includes(' '+q); }).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,5); }
+function parseCSV(text){ const first = text.split(/\r?\n/)[0]||''; const cnt = (ch)=>first.split(ch).length; const sep = [',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0]; const rows=[]; let row=[], cell='', q=false; for(let i=0;i<text.length;i++){ const c=text[i]; if(q){ if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=c; } else if(c==='"') q=true; else if(c===sep){ row.push(cell); cell=''; } else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; } else cell+=c; } if(cell!==''||row.length){ row.push(cell); rows.push(row); } return rows; }
+async function loadXLSX(){ if(window.XLSX) return window.XLSX; await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=()=>rej(new Error('Could not load the Excel reader. Save the file as CSV and try again.')); document.head.append(s); }); return window.XLSX; }
+async function parseGuestFile(file){
+let rows;
+if(/\.(csv|txt)$/i.test(file.name)) rows = parseCSV((await file.text()).replace(/^﻿/,''));
+else { const X = await loadXLSX(); const wb = X.read(await file.arrayBuffer(), {type:'array'}); rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:'', raw:false}); }
+rows = rows.filter(r=>r && r.some(c=>String(c).trim()));
+if(!rows.length) return [];
+const head = rows[0].map(c=>String(c).trim().toLowerCase());
+const isHead = head.some(h=>/name|guest|pangalan|allow|pax|seat/.test(h)) && !/^\d+$/.test(String(rows[0][1]??'').trim());
+const find = (re, not=-1) => head.findIndex((h,k)=>k!==not && re.test(h));
+let nameCol=0, numCol=1, firstCol=-1, lastCol=-1;
+if(isHead){ firstCol = find(/first|given/); lastCol = find(/last|surname|family|apelyido/); nameCol = find(/name|pangalan/); if(nameCol<0) nameCol=0; numCol = find(/allow|pax|seat|party|count|number|no\.|qty|bilang|guests?$|plus|max/, nameCol); if(numCol<0) numCol = nameCol===0?1:0; rows = rows.slice(1); }
+const seen = new Map();
+for(const r of rows){ let name = (firstCol>=0 && lastCol>=0) ? `${r[firstCol]??''} ${r[lastCol]??''}` : String(r[nameCol]??''); name = name.replace(/\s+/g,' ').trim().slice(0,120); if(!name) continue; const n = parseInt(String(r[numCol]??'').replace(/[^\d]/g,''),10); seen.set(name.toLowerCase(), {name, allowed: Math.min(20, Math.max(1, isNaN(n)?1:n))}); }
+return [...seen.values()].slice(0,3000);
+}
 let backend = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) ? CloudBackend : LocalBackend;
 const isDemo = () => backend.mode === 'local';
 function publicUrl(slug){
@@ -500,12 +540,12 @@ case 'rsvp': {
 const max = Math.min(20, Math.max(1, +sec.maxGuests||1));
 const meals = String(sec.meals||'').split(',').map(s=>s.trim()).filter(Boolean);
 const dis = R.edit ? 'disabled' : '';
-const form = `<form class="rsvp-form" data-si="${i}" novalidate>
+const form = `<form class="rsvp-form" data-si="${i}" data-gl="${sec.useGuestList?1:0}" novalidate>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="l">Full name<input type="text" name="name" required maxlength="120" autocomplete="name" ${dis}></label>
+${sec.useGuestList ? `<div class="l">Find your name on the guest list<div class="gsearch"><input type="text" name="gq" autocomplete="off" maxlength="120" placeholder="Type your first or last name" aria-label="Find your name" ${dis}><div class="gsugg" role="listbox"></div></div></div><input type="hidden" name="name"><input type="hidden" name="guest_id"><div class="gpicked" role="status" hidden></div>` : `<label class="l">Full name<input type="text" name="name" required maxlength="120" autocomplete="name" ${dis}></label>`}
 <label class="l">Email (optional)<input type="email" name="email" maxlength="200" autocomplete="email" ${dis}></label>
 <div class="att"><label><input type="radio" name="attending" value="yes" ${dis}> Joyfully accepts</label><label><input type="radio" name="attending" value="no" ${dis}> Regretfully declines</label></div>
-${max>1?`<label class="l">Number of guests (including you)<select name="guests" ${dis}>${Array.from({length:max},(_,k)=>`<option>${k+1}</option>`).join('')}</select></label>`:''}
+${sec.useGuestList ? '<div class="gcount"></div>' : max>1?`<label class="l">Number of guests (including you)<select name="guests" ${dis}>${Array.from({length:max},(_,k)=>`<option>${k+1}</option>`).join('')}</select></label>`:''}
 ${sec.askMeal && meals.length ? `<label class="l">Meal preference<select name="meal" ${dis}><option value="">Select…</option>${meals.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>`:''}
 <label class="l">Message for the couple<textarea name="message" maxlength="2000" ${dis}></textarea></label>
 <button class="rsvp-btn" type="submit" ${dis}>${R.edit?'Send RSVP (preview)':'Send RSVP'}</button>
@@ -557,23 +597,55 @@ const start = () => { audio.play().catch(()=>{}); ['pointerdown','keydown','touc
 audio.play().catch(()=>{ ['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,start,{capture:true,once:true})); });
 }
 }
+$$('.rsvp-form', root).forEach(f=>{ if(f.dataset.gl==='1') wireGuestSearch(f, site, preview); });
 $$('.rsvp-form', root).forEach(f=>f.addEventListener('submit', async e=>{
 e.preventDefault();
 const fd = new FormData(f), msg = $('.rsvp-msg', f), sec = site.sections[+f.dataset.si];
 const name = String(fd.get('name')||'').trim(), att = fd.get('attending');
-if(!name){ msg.textContent = 'Please enter your name.'; return; }
+if(!name){ msg.textContent = f.dataset.gl==='1' ? 'Please choose your name from the list. If you can’t find it, please contact the couple.' : 'Please enter your name.'; return; }
 if(!att){ msg.textContent = 'Please let us know if you can attend.'; return; }
 const email = String(fd.get('email')||'').trim();
 if(email && !/^\S+@\S+\.\S+$/.test(email)){ msg.textContent = 'Please check your email address.'; return; }
-const data = {name, email: email||null, attending: att==='yes', guests: att==='yes' ? (+fd.get('guests')||1) : 0, meal: fd.get('meal')||null, message: String(fd.get('message')||'').trim()||null};
+const data = {...(fd.get('guest_id') ? {guest_id: String(fd.get('guest_id'))} : {}), name, email: email||null, attending: att==='yes', guests: att==='yes' ? (+fd.get('guests')||1) : 0, meal: fd.get('meal')||null, message: String(fd.get('message')||'').trim()||null};
 const b = $('button[type=submit]', f); b.disabled = true; msg.textContent = 'Sending…';
 try{
 if(fd.get('website')){ /* bot */ }
 else if(preview){ await new Promise(r=>setTimeout(r,400)); }
 else await backend.addRsvp(site.id, data);
 f.outerHTML = `<div class="rsvp-thanks"><span class="big">${att==='yes'?'See you there!':'We’ll miss you!'}</span>${esc(sec?.thanks||'Thank you! Your response has been received.')}${preview?'<br><small>(Preview — nothing was saved.)</small>':''}</div>`;
-}catch(err){ b.disabled=false; msg.textContent = 'Sorry, something went wrong. Please try again.'; console.error(err); }
+}catch(err){ b.disabled=false; const em = String(err?.message||''); msg.textContent = /already responded/i.test(em) ? 'We already have an RSVP for this name. To change it, please contact the couple.' : /too many guests/i.test(em) ? 'That is more guests than this invitation allows.' : 'Sorry, something went wrong. Please try again.'; console.error(err); }
 }));
+}
+function wireGuestSearch(f, site, preview){
+const q = $('[name=gq]', f), sug = $('.gsugg', f), picked = $('.gpicked', f), gcount = $('.gcount', f), btn = $('button[type=submit]', f);
+const nameIn = f.elements.namedItem('name'), idIn = f.elements.namedItem('guest_id');
+if(!q || q.disabled) return;
+let timer = null, ownList = null, found = [];
+const search = async (term) => {
+if(preview){ ownList ||= await backend.listGuests(site.id).catch(()=>[]); const rs = await backend.listRsvps(site.id).catch(()=>[]); return matchGuests(ownList, term).map(g=>({...g, responded: rs.some(r=>r.guest_id===g.id)})); }
+return backend.searchGuests(site.id, term);
+};
+const reset = () => { nameIn.value=''; idIn.value=''; picked.hidden=true; gcount.innerHTML=''; btn.disabled=false; };
+const pick = (g) => {
+q.value = g.name; sug.innerHTML=''; nameIn.value = g.name; idIn.value = g.id; picked.hidden = false;
+if(g.responded){ picked.innerHTML = `We already have an RSVP for <b>${esc(g.name)}</b>. To change it, please contact ${esc(site.names.a)} &amp; ${esc(site.names.b)}.`; gcount.innerHTML=''; btn.disabled = true; return; }
+btn.disabled = false;
+picked.innerHTML = `Welcome, <b>${esc(g.name)}</b>! ${g.allowed>1 ? `Your invitation is for up to <b>${g.allowed}</b> guests, including you.` : 'Your invitation is for <b>1</b> guest.'}`;
+gcount.innerHTML = g.allowed>1 ? `<label class="l">Number of guests (including you)<select name="guests">${Array.from({length:g.allowed},(_,k)=>`<option ${k+1===g.allowed?'selected':''}>${k+1}</option>`).join('')}</select></label>` : '<input type="hidden" name="guests" value="1">';
+};
+q.addEventListener('input', () => {
+reset(); clearTimeout(timer); const term = q.value.trim();
+if(term.length<3){ sug.innerHTML=''; return; }
+timer = setTimeout(async () => {
+try{ found = await search(term); }catch(err){ console.error(err); found = []; }
+if(q.value.trim()!==term) return;
+sug.innerHTML = found.length ? found.map((g,k)=>`<button type="button" data-k="${k}">${esc(g.name)}<small>${g.allowed} ${g.allowed>1?'guests':'guest'}</small></button>`).join('') : '<div class="none">No match yet — try your first or last name as written on your invitation.</div>';
+}, 250);
+});
+q.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); if(found.length===1) pick(found[0]); else $('button', sug)?.focus(); } if(e.key==='ArrowDown'){ e.preventDefault(); $('button', sug)?.focus(); } });
+sug.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b) pick(found[+b.dataset.k]); });
+sug.addEventListener('keydown', e => { const b = e.target.closest('button'); if(!b) return; if(e.key==='ArrowDown'){ e.preventDefault(); (b.nextElementSibling||b).focus(); } if(e.key==='ArrowUp'){ e.preventDefault(); (b.previousElementSibling||q).focus(); } });
+document.addEventListener('click', e => { if(!f.contains(e.target)) sug.innerHTML=''; });
 }
 function openLightbox(srcs, idx){
 const box = document.createElement('div'); box.className='lb';
@@ -659,21 +731,21 @@ wirePublic(app, site);
 }
 async function viewRsvps(id){
 const site = await backend.getSite(id); if(!site){ location.hash = '#/'; return; }
-const list = await backend.listRsvps(id);
+const list = await backend.listRsvps(id); const guestList = await backend.listGuests(id).catch(()=>[]); const answered = new Set(list.map(r=>r.guest_id).filter(Boolean)); const waiting = guestList.filter(g=>!answered.has(g.id)); const seatTotal = guestList.reduce((n,g)=>n+g.allowed,0);
 const yes = list.filter(r=>r.attending), no = list.filter(r=>!r.attending);
 const guests = yes.reduce((n,r)=>n+(+r.guests||1),0);
 const meals = {}; yes.forEach(r=>{ if(r.meal) meals[r.meal]=(meals[r.meal]||0)+(+r.guests||1); });
 app.innerHTML = `${topbar()}<main class="dash"><div class="dash-head"><div><a href="#/" class="hint">← All websites</a><h1>RSVPs · ${esc(site.names.a)} &amp; ${esc(site.names.b)}</h1></div><div class="row"><a class="btn" href="#/edit/${esc(id)}">Edit website</a><button class="btn primary" data-act="csv" ${list.length?'':'disabled'}>Export CSV</button></div></div>
-<div class="rs-sum"><div><b>${list.length}</b><span>Responses</span></div><div><b>${guests}</b><span>Guests attending</span></div><div><b>${yes.length}</b><span>Accepted</span></div><div><b>${no.length}</b><span>Declined</span></div>${Object.entries(meals).map(([k,v])=>`<div><b>${v}</b><span>${esc(k)}</span></div>`).join('')}</div>
+<div class="rs-sum"><div><b>${list.length}</b><span>Responses</span></div><div><b>${guests}</b><span>Guests attending</span></div><div><b>${yes.length}</b><span>Accepted</span></div><div><b>${no.length}</b><span>Declined</span></div>${guestList.length?`<div><b>${guestList.length}</b><span>On guest list (${seatTotal} seats)</span></div><div><b>${waiting.length}</b><span>Not replied yet</span></div>`:''}${Object.entries(meals).map(([k,v])=>`<div><b>${v}</b><span>${esc(k)}</span></div>`).join('')}</div>
 ${list.length ? `<table class="rs"><thead><tr><th>Name</th><th>Attending</th><th>Guests</th><th>Meal</th><th>Email</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Name"><b>${esc(r.name)}</b></td><td data-l="Attending">${r.attending?'✅ Yes':'❌ No'}</td><td data-l="Guests">${r.attending?esc(r.guests):'–'}</td><td data-l="Meal">${esc(r.meal||'–')}</td><td data-l="Email">${esc(r.email||'–')}</td><td data-l="Message">${esc(r.message||'')}</td><td data-l="Date">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><button class="btn sm ghost danger" data-act="del-rsvp" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`
-: `<div class="empty">No responses yet. Share your website link with guests${site.published?'':' (publish it first from the editor)'}.</div>`}</main>`;
+: `<div class="empty">No responses yet. Share your website link with guests${site.published?'':' (publish it first from the editor)'}.</div>`}${waiting.length?`<details class="wait" ${list.length?'':'open'}><summary>Waiting for a reply (${waiting.length})</summary><table class="rs"><thead><tr><th>Name</th><th>Guests allowed</th></tr></thead><tbody>${waiting.map(g=>`<tr><td data-l="Name">${esc(g.name)}</td><td data-l="Guests allowed">${g.allowed}</td></tr>`).join('')}</tbody></table></details>`:''}</main>`;
 app.dataset.csv = JSON.stringify(list);
 app.dataset.csvName = `rsvps-${site.slug}.csv`;
 }
 /* =========================================================
 EDITOR
 ========================================================= */
-const E = {site:null, tab:'content', open:null, device:'desktop', focusPath:null};
+const E = {site:null, tab:'content', open:null, device:'desktop', focusPath:null, guests:[]};
 let saveTimer = null;
 const setSt = (t) => { const el=$('#saveSt'); if(el) el.textContent=t; };
 function scheduleSave(){ setSt('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); }
@@ -681,7 +753,7 @@ async function saveNow(){ clearTimeout(saveTimer); saveTimer=null; if(!E.site) r
 async function viewEditor(id){
 const site = await backend.getSite(id); if(!site){ toast('Website not found','err'); location.hash='#/'; return; }
 if(E.lastId!==site.id){ E.open = site.sections[0]?.id; E.tab='content'; E.lastId=site.id; }
-E.site = site; E.focusPath = null;
+E.site = site; E.focusPath = null; E.guests = await backend.listGuests(site.id).catch(()=>[]);
 await preloadMedia(site);
 app.innerHTML = `<div class="ed" id="ed">
 <header class="ed-top"><a class="btn ghost sm" href="#/" title="All websites">←<span class="hide-m">&nbsp;Sites</span></a><div class="ed-title" id="edTitle"></div>
@@ -796,7 +868,7 @@ h += `<label class="field" style="margin-top:12px">…or paste a YouTube / Vimeo
 h += `<p class="hint">Large videos load faster from YouTube or Vimeo (set them to “Unlisted”).</p>`;
 break;
 case 'rsvp':
-h += `<label class="field">Max guests per invitation<input type="number" min="1" max="20" data-bind="${p}.maxGuests" data-num value="${+sec.maxGuests||1}"></label>`;
+h += glPanel(sec, p); if(!sec.useGuestList) h += `<label class="field">Max guests per invitation<input type="number" min="1" max="20" data-bind="${p}.maxGuests" data-num value="${+sec.maxGuests||1}"></label>`;
 h += `<label class="check"><input type="checkbox" data-bind="${p}.askMeal" data-repanel ${sec.askMeal?'checked':''}> Ask for meal preference</label>`;
 if(sec.askMeal) h += inp('Meal options (comma separated)', `${p}.meals`);
 h += inp('Thank-you message', `${p}.thanks`);
@@ -810,6 +882,30 @@ if(sec.bgMode==='custom') h += `<div class="colors" style="margin-bottom:12px"><
 }
 h += `<label class="field">Menu label (leave empty to hide from menu)<input data-bind="${p}.nav" value="${esc(sec.nav||'')}" maxlength="20"></label>`;
 return h;
+}
+function glPanel(sec, p){
+const gl = E.guests||[], seats = gl.reduce((n,g)=>n+g.allowed,0);
+return `<div class="sub"><b style="font-size:14px">Guest list</b>
+<label class="check" style="margin-top:8px;align-items:flex-start"><input type="checkbox" data-bind="${p}.useGuestList" data-repanel ${sec.useGuestList?'checked':''} style="margin-top:3px"> Guests search for their name on my list, and can only bring the number of guests I set for them</label>
+<p class="hint">${gl.length ? `<b>${gl.length}</b> guests on your list · ${seats} seats in total.` : 'No guest list uploaded yet.'}</p>
+<div class="row"><button class="btn sm" data-act="gl-upload">⬆ ${gl.length?'Replace':'Upload'} guest list</button><button class="btn sm" data-act="gl-view">${gl.length?'View / edit list':'Add guests by hand'}</button></div>
+<p class="hint" style="margin-top:10px">Excel (.xlsx) or CSV file. Column A: <b>Full name</b>. Column B: <b>Number of guests allowed</b> (including the guest). A header row is fine. Separate First name / Last name columns also work.</p>
+${sec.useGuestList && !gl.length ? '<div class="banner" style="margin:0">Upload your guest list so guests can find their names.</div>' : ''}</div>`;
+}
+function guestModal(){
+const m = modal(`<h2>Guest list</h2><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><input id="gln" placeholder="Full name" maxlength="120" style="flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px"><input id="gla" type="number" min="1" max="20" value="1" title="Guests allowed" style="width:64px;padding:9px;border:1px solid var(--line);border-radius:9px"><button class="btn primary sm" data-gx="add">Add</button></div><input id="glq" placeholder="Search the list…" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px"><div id="gll" style="max-height:46dvh;overflow:auto"></div><div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn sm ghost danger" data-gx="clear">Clear whole list</button><button class="btn" data-gx="close">Done</button></div>`);
+const draw = () => { const q = $('#glq',m).value.trim().toLowerCase(); const list = E.guests.filter(g=>!q || g.name.toLowerCase().includes(q)); const seats = E.guests.reduce((n,g)=>n+g.allowed,0); $('h2',m).textContent = `Guest list · ${E.guests.length} guests · ${seats} seats`; $('#gll',m).innerHTML = list.length ? `<table class="rs"><thead><tr><th>Name</th><th>Guests allowed</th><th></th></tr></thead><tbody>${list.map(g=>`<tr><td data-l="Name">${esc(g.name)}</td><td data-l="Guests allowed">${g.allowed}</td><td><button class="btn sm ghost danger" data-gdel="${esc(g.id)}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">No guests yet.</p>'; };
+m.addEventListener('input', e => { if(e.target.id==='glq') draw(); });
+m.addEventListener('click', async e => {
+try{
+const d = e.target.closest('[data-gdel]'); if(d){ await backend.deleteGuest(d.dataset.gdel); E.guests = E.guests.filter(g=>g.id!==d.dataset.gdel); draw(); renderPanel(); return; }
+const x = e.target.closest('[data-gx]')?.dataset.gx;
+if(x==='close') m.remove();
+if(x==='add'){ const name = $('#gln',m).value.replace(/\s+/g,' ').trim(); const allowed = Math.min(20, Math.max(1, +$('#gla',m).value||1)); if(!name){ toast('Enter a name','err'); return; } if(E.guests.some(g=>g.name.toLowerCase()===name.toLowerCase())){ toast('That name is already on the list','err'); return; } await backend.addGuest(E.site.id, {name, allowed}); E.guests = await backend.listGuests(E.site.id); $('#gln',m).value=''; $('#gla',m).value='1'; draw(); renderPanel(); $('#gln',m).focus(); }
+if(x==='clear'){ if(await confirmBox('Remove every guest from the list? RSVPs you already received are kept.','Clear list')){ E.guests = await backend.replaceGuests(E.site.id, []); draw(); renderPanel(); } }
+}catch(err){ console.error(err); toast(err.message||'Something went wrong','err'); }
+});
+draw();
 }
 function pStyle(){
 const t = E.site.theme;
@@ -857,6 +953,19 @@ return out;
 function sectionIndex(i){ return E.site.sections[+i]; }
 const ACT = {
 'new-site': () => newSiteModal(),
+'gl-upload': async () => {
+const [file] = await pickFiles('.xlsx,.xls,.csv,text/csv', false); if(!file) return;
+let rows; try{ rows = await parseGuestFile(file); }catch(err){ toast(err.message||'Could not read that file','err'); return; }
+if(!rows.length){ toast('No guest names were found in that file','err'); return; }
+const seats = rows.reduce((n,g)=>n+g.allowed,0);
+const ok = await confirmBox(`Found ${rows.length} guests (${seats} seats in total), for example: ${rows.slice(0,3).map(g=>`${g.name} (${g.allowed})`).join(', ')}.${E.guests.length?` This replaces your current list of ${E.guests.length}.`:''}`, 'Use this list');
+if(!ok) return;
+toast('Saving guest list…');
+E.guests = await backend.replaceGuests(E.site.id, rows);
+const sec = E.site.sections.find(s=>s.type==='rsvp'); if(sec && !sec.useGuestList){ sec.useGuestList = true; changed(true); } else renderPanel();
+toast(`${E.guests.length} guests saved ✓`);
+},
+'gl-view': () => guestModal(),
 'signout': async () => { await backend.signOut(); location.hash = '#/'; },
 'del-site': async (el) => { if(await confirmBox('This deletes the website and all of its RSVPs. This cannot be undone.')){ await backend.deleteSite(el.dataset.id); toast('Website deleted'); route(); } },
 'del-rsvp': async (el) => { if(await confirmBox('Delete this RSVP?')){ await backend.deleteRsvp(el.dataset.id); route(); } },

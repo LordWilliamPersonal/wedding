@@ -221,6 +221,14 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .gal .gal-add:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .gal-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;display:grid;place-items:center;cursor:pointer}
 .gal-hint{font-size:13px;opacity:.7}
+.gal.gal-full{grid-template-columns:1fr !important;gap:clamp(14px,2.5cqi,26px);width:100%;max-width:960px;margin-left:auto;margin-right:auto}
+.gal.gal-full button{aspect-ratio:auto;background:transparent;border-radius:12px}
+.gal.gal-full img{width:100%;height:auto;max-height:90vh;object-fit:contain;border-radius:12px}
+.gal.gal-full button:hover img{transform:none}
+.gal.gal-full .gal-add{aspect-ratio:auto;min-height:120px}
+.inv-add{width:100%;max-width:520px;margin:0 auto;aspect-ratio:3/4;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:transparent;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:300 40px/1 var(--f-body);cursor:pointer}
+.inv-add span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.inv-add:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .gal-empty{border:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:40px 16px;font-size:14px;opacity:.75}
 @container (max-width:600px){.gal{--cols:2 !important}}
 .vid-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
@@ -334,7 +342,7 @@ midnight:  {name:'Midnight Gold', bg:'#141a2b', alt:'#1c2439', text:'#d9d6cf', h
 terracotta:{name:'Terracotta',    bg:'#fdf6f0', alt:'#f5e3d6', text:'#5a3e33', heading:'#4a2e22', accent:'#bf643c', fHead:'EB Garamond', fBody:'Poppins', fScript:'Dancing Script'},
 dusk:      {name:'Dusty Blue',    bg:'#f5f7fa', alt:'#e3e9f1', text:'#3e4756', heading:'#2c3646', accent:'#6f88a8', fHead:'Libre Baskerville', fBody:'Lato', fScript:'Great Vibes'},
 };
-const SECTION_TYPES = {hero:'Cover', countdown:'Countdown', story:'Our story', events:'Event details', gallery:'Photo gallery', video:'Video', text:'Text block', rsvp:'RSVP form'};
+const SECTION_TYPES = {hero:'Cover', countdown:'Countdown', story:'Our story', events:'Event details', gallery:'Photo gallery', video:'Video', text:'Text block', invite:'Invitation', rsvp:'RSVP form'};
 function T(t, r='body', s={}){ return {t, r, s}; }
 function ev(title, time, venue, addr){ return {id:uuid().slice(0,8), title:T(title,'heading'), time:T(time,'label'), venue:T(venue,'body',{bold:true}), address:T(addr,'body'), map:''}; }
 function newSection(type, site){
@@ -347,6 +355,7 @@ case 'story': return {...base, nav:'Our Story', heading:T('Our Story','heading')
 case 'events': return {...base, nav:'Details', bgMode:'alt', heading:T('The Celebration','heading'), items:[ev('Ceremony','3:00 PM','Church or venue name','Street, City'), ev('Reception','6:00 PM','Reception venue','Street, City')]};
 case 'gallery': return {...base, nav:'Gallery', heading:T('Moments','heading'), images:[], cols:3};
 case 'video': return {...base, nav:'Video', heading:T('Our Film','heading'), caption:T('','body'), src:''};
+case 'invite': return {...base, nav:'Invitation', heading:T('Our Invitation','heading'), body:T('','body'), image:''};
 case 'text': return {...base, heading:T('Dress Code','heading'), body:T('Formal attire. Our motif is sage green and ivory.','body')};
 case 'rsvp': return {...base, nav:'RSVP', bgMode:'alt', heading:T('RSVP','heading'), body:T('Kindly let us know if you can celebrate with us.','body'), askMeal:false, meals:'Beef, Fish, Vegetarian', maxGuests:2, thanks:'Thank you! Your response has been received.'};
 }
@@ -526,7 +535,7 @@ return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="evs">
 case 'gallery': {
 const imgs = (sec.images||[]).map((im,j)=>({u:mediaUrl(im.src), j})).filter(x=>x.u);
 if(!imgs.length && !R.edit) return '';
-const addTile = R.edit && imgs.length<15 ? `<button type="button" class="gal-add" data-act="upload-multi" data-i="${i}">+<span>Add photos</span><small>${imgs.length} / 15</small></button>` : ''; const grid = `<div class="gal" style="--cols:${Math.min(5,Math.max(1,+sec.cols||3))}">${imgs.map((x,k)=>`<button type="button" data-lb="${k}" aria-label="Open photo"><img src="${esc(x.u)}" alt="" loading="lazy">${R.edit?`<span class="gal-del" data-act="img-del" data-i="${i}" data-j="${x.j}" title="Remove photo">✕</span>`:''}</button>`).join('')}${addTile}</div>${R.edit?'<div class="gal-hint">Tip: 5–15 photos look best. Click + to choose several at once.</div>':''}`;
+const addTile = R.edit && imgs.length<15 ? `<button type="button" class="gal-add" data-act="upload-multi" data-i="${i}">+<span>Add photos</span><small>${imgs.length} / 15</small></button>` : ''; const full = sec.fit==='full' || (!sec.fit && imgs.length===1); const grid = `<div class="gal ${full?'gal-full':''}" style="--cols:${Math.min(5,Math.max(1,+sec.cols||3))}">${imgs.map((x,k)=>`<button type="button" data-lb="${k}" aria-label="Open photo"><img src="${esc(x.u)}" alt="" loading="lazy">${R.edit?`<span class="gal-del" data-act="img-del" data-i="${i}" data-j="${x.j}" title="Remove photo">✕</span>`:''}</button>`).join('')}${addTile}</div>${R.edit?'<div class="gal-hint">Tip: 5–15 photos look best. Click + to choose several at once.</div>':''}`;
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${grid}`);
 }
 case 'video': {
@@ -536,6 +545,7 @@ return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${v || '<div clas
 }
 case 'text':
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${tx(p+'.body',sec.body)}`);
+case 'invite': { const u = mediaUrl(sec.image); if(!u && !R.edit) return ''; const img = u ? `<div class="gal gal-full inv"><button type="button" data-lb="0" aria-label="Open invitation"><img src="${esc(u)}" alt="Wedding invitation" loading="lazy"></button></div>` : `<button type="button" class="inv-add" data-act="upload" data-path="${p}.image" data-accept="image/*">+<span>Upload your invitation</span></button>`; return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${img}${tx(p+'.body',sec.body)}`); }
 case 'rsvp': {
 const max = Math.min(20, Math.max(1, +sec.maxGuests||1));
 const meals = String(sec.meals||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -859,7 +869,8 @@ break;
 case 'gallery':
 h += `<div class="thumbs">${(sec.images||[]).map((im,j)=>`<div><img src="${esc(mediaUrl(im.src))}" alt=""><button data-act="img-del" data-i="${i}" data-j="${j}" title="Remove">✕</button></div>`).join('')}</div>`;
 h += `<p class="hint" style="margin-top:8px">${(sec.images||[]).length} of 15 photos. 5–15 look best — select several at once, or click + in the gallery on the page.</p>${(sec.images||[]).length<15?`<button class="btn sm" data-act="upload-multi" data-i="${i}">⬆ Add photos</button>`:''}`;
-h += `<label class="field" style="margin-top:12px">Columns on desktop<select data-bind="${p}.cols" data-num>${[2,3,4,5].map(n=>`<option ${+sec.cols===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
+h += `<label class="field" style="margin-top:12px">Photo layout<select data-bind="${p}.fit" data-repanel><option value="" ${!sec.fit?'selected':''}>Automatic (a single photo shows full size)</option><option value="grid" ${sec.fit==='grid'?'selected':''}>Grid — cropped squares</option><option value="full" ${sec.fit==='full'?'selected':''}>Full size — whole photo, large</option></select></label>`;
+if(sec.fit!=='full') h += `<label class="field">Columns on desktop<select data-bind="${p}.cols" data-num>${[2,3,4,5].map(n=>`<option ${+sec.cols===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
 break;
 case 'video':
 h += (sec.src && (sec.src.startsWith('idb:') || /\.(mp4|webm|mov)(\?|$)/i.test(sec.src) || /supabase/.test(sec.src))) ? mediaBox(sec.src,'video',`data-act="clear" data-path="${p}.src"`) : '';
@@ -873,6 +884,10 @@ h += `<label class="check"><input type="checkbox" data-bind="${p}.askMeal" data-
 if(sec.askMeal) h += inp('Meal options (comma separated)', `${p}.meals`);
 h += inp('Thank-you message', `${p}.thanks`);
 h += `<a class="btn sm" href="#/rsvps/${esc(E.site.id)}">View responses →</a>`;
+break;
+case 'invite':
+h += mediaBox(sec.image, 'image', `data-act="clear" data-path="${p}.image"`);
+h += `<button class="btn sm" data-act="upload" data-path="${p}.image" data-accept="image/*">⬆ ${sec.image?'Replace':'Upload'} invitation image</button><p class="hint" style="margin-top:8px">Shown whole and large. Guests can tap it to view it full screen.</p>`;
 break;
 case 'countdown': h += `<p class="hint">Counts down to the wedding date set above.</p>`; break;
 }

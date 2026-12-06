@@ -212,6 +212,13 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .gal button{border:0;padding:0;background:var(--alt);aspect-ratio:1;overflow:hidden;border-radius:10px;cursor:zoom-in;display:block}
 .gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .gal button:hover img{transform:scale(1.04)}
+.gal button{position:relative}
+.gal .gal-add{border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:transparent;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:300 34px/1 var(--f-body);cursor:pointer}
+.gal .gal-add span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.gal .gal-add small{font-size:12px;opacity:.7}
+.gal .gal-add:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.gal-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;display:grid;place-items:center;cursor:pointer}
+.gal-hint{font-size:13px;opacity:.7}
 .gal-empty{border:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:40px 16px;font-size:14px;opacity:.75}
 @container (max-width:600px){.gal{--cols:2 !important}}
 .vid-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
@@ -476,7 +483,7 @@ return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}<div class="evs">
 case 'gallery': {
 const imgs = (sec.images||[]).map((im,j)=>({u:mediaUrl(im.src), j})).filter(x=>x.u);
 if(!imgs.length && !R.edit) return '';
-const grid = imgs.length ? `<div class="gal" style="--cols:${Math.min(5,Math.max(1,+sec.cols||3))}">${imgs.map((x,k)=>`<button type="button" data-lb="${k}" aria-label="Open photo"><img src="${esc(x.u)}" alt="" loading="lazy"></button>`).join('')}</div>` : `<div class="gal-empty">Your photos will appear here — upload them from the panel.</div>`;
+const addTile = R.edit && imgs.length<15 ? `<button type="button" class="gal-add" data-act="upload-multi" data-i="${i}">+<span>Add photos</span><small>${imgs.length} / 15</small></button>` : ''; const grid = `<div class="gal" style="--cols:${Math.min(5,Math.max(1,+sec.cols||3))}">${imgs.map((x,k)=>`<button type="button" data-lb="${k}" aria-label="Open photo"><img src="${esc(x.u)}" alt="" loading="lazy">${R.edit?`<span class="gal-del" data-act="img-del" data-i="${i}" data-j="${x.j}" title="Remove photo">✕</span>`:''}</button>`).join('')}${addTile}</div>${R.edit?'<div class="gal-hint">Tip: 5–15 photos look best. Click + to choose several at once.</div>':''}`;
 return wrap(sec, i, `${tx(p+'.heading',sec.heading,'h2')}${orn}${grid}`);
 }
 case 'video': {
@@ -776,7 +783,7 @@ h += `<button class="btn sm" data-act="ev-add" data-i="${i}">+ Add event</button
 break;
 case 'gallery':
 h += `<div class="thumbs">${(sec.images||[]).map((im,j)=>`<div><img src="${esc(mediaUrl(im.src))}" alt=""><button data-act="img-del" data-i="${i}" data-j="${j}" title="Remove">✕</button></div>`).join('')}</div>`;
-h += `<button class="btn sm" data-act="upload-multi" data-i="${i}">⬆ Add photos</button>`;
+h += `<p class="hint" style="margin-top:8px">${(sec.images||[]).length} of 15 photos. 5–15 look best — select several at once, or click + in the gallery on the page.</p>${(sec.images||[]).length<15?`<button class="btn sm" data-act="upload-multi" data-i="${i}">⬆ Add photos</button>`:''}`;
 h += `<label class="field" style="margin-top:12px">Columns on desktop<select data-bind="${p}.cols" data-num>${[2,3,4,5].map(n=>`<option ${+sec.cols===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
 break;
 case 'video':
@@ -883,7 +890,7 @@ if(path==='music.src') E.site.music.name = r.file.name;
 changed(true); toast('Uploaded ✓');
 },
 'upload-multi': async (el) => {
-const sec = sectionIndex(el.dataset.i); const files = await pickFiles('image/*', true); if(!files.length) return;
+const sec = sectionIndex(el.dataset.i); const room = 15 - sec.images.length; if(room<=0){ toast('The gallery holds up to 15 photos. Remove one to add another.','err'); return; } let files = await pickFiles('image/*', true); if(!files.length) return; if(files.length>room){ toast(`Only the first ${room} photo${room>1?'s were':' was'} added — the gallery holds 15.`); files = files.slice(0,room); }
 const rs = await doUpload(files, E.site.id); sec.images.push(...rs.map(r=>({id:uuid().slice(0,8), src:r.src})));
 if(rs.length){ changed(true); toast(`${rs.length} photo${rs.length>1?'s':''} added ✓`); }
 },

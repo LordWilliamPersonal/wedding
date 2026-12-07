@@ -352,6 +352,7 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .gsugg .none{padding:13px 14px;font:14px/1.5 var(--f-body);opacity:.8;text-transform:none;letter-spacing:0}
 .gpicked{padding:13px 15px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);font:15px/1.6 var(--f-body);color:var(--text)}
 .gpicked[hidden]{display:none}
+.gcomp{display:flex;flex-direction:column;gap:14px}
 .wait summary{cursor:pointer;font-weight:600;margin:22px 0 10px;font-size:15px}
 .s-foot{padding:48px 20px 90px;text-align:center;border-top:1px solid color-mix(in srgb,var(--accent) 20%,transparent)}
 .s-foot .mono{font-family:var(--f-script);font-size:44px;color:var(--accent);line-height:1.2}
@@ -688,6 +689,7 @@ ${sec.useGuestList ? `<div class="l">Find your name on the guest list<div class=
 <label class="l">Email (optional)<input type="email" name="email" maxlength="200" autocomplete="email" ${dis}></label>
 <div class="att"><label><input type="radio" name="attending" value="yes" ${dis}> Joyfully accepts</label><label><input type="radio" name="attending" value="no" ${dis}> Regretfully declines</label></div>
 ${sec.useGuestList ? '<div class="gcount"></div>' : max>1?`<label class="l">Number of guests (including you)<select name="guests" ${dis}>${Array.from({length:max},(_,k)=>`<option>${k+1}</option>`).join('')}</select></label>`:''}
+<div class="gcomp"></div>
 ${sec.askMeal && meals.length ? `<label class="l">Meal preference<select name="meal" ${dis}><option value="">Select…</option>${meals.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>`:''}
 <label class="l">Message for the couple<textarea name="message" maxlength="2000" ${dis}></textarea></label>
 <button class="rsvp-btn" type="submit" ${dis}>${R.edit?'Send RSVP (preview)':'Send RSVP'}</button>
@@ -742,6 +744,7 @@ audio.play().catch(()=>{ ['pointerdown','keydown','touchstart'].forEach(ev=>wind
 }
 }
 $$('.rsvp-form', root).forEach(f=>{ if(f.dataset.gl==='1') wireGuestSearch(f, site, preview); });
+$$('.rsvp-form', root).forEach(f=>{ f.addEventListener('change', e=>{ if(e.target.name==='guests' || e.target.name==='attending') updateComp(f); }); updateComp(f); });
 $$('.rsvp-form', root).forEach(f=>f.addEventListener('submit', async e=>{
 e.preventDefault();
 const fd = new FormData(f), msg = $('.rsvp-msg', f), sec = site.sections[+f.dataset.si];
@@ -750,7 +753,8 @@ if(!name){ msg.textContent = f.dataset.gl==='1' ? 'Please choose your name from 
 if(!att){ msg.textContent = 'Please let us know if you can attend.'; return; }
 const email = String(fd.get('email')||'').trim();
 if(email && !/^\S+@\S+\.\S+$/.test(email)){ msg.textContent = 'Please check your email address.'; return; }
-const data = {...(fd.get('guest_id') ? {guest_id: String(fd.get('guest_id'))} : {}), name, email: email||null, attending: att==='yes', guests: att==='yes' ? (+fd.get('guests')||1) : 0, meal: fd.get('meal')||null, message: String(fd.get('message')||'').trim()||null};
+const comps = att==='yes' ? fd.getAll('comp').map(s=>String(s).trim()) : []; if(comps.some(s=>!s)){ msg.textContent = 'Please enter the name of each companion.'; return; }
+const data = {...(fd.get('guest_id') ? {guest_id: String(fd.get('guest_id'))} : {}), ...(comps.length ? {companions: comps.join('\n')} : {}), name, email: email||null, attending: att==='yes', guests: att==='yes' ? (+fd.get('guests')||1) : 0, meal: fd.get('meal')||null, message: String(fd.get('message')||'').trim()||null};
 const b = $('button[type=submit]', f); b.disabled = true; msg.textContent = 'Sending…';
 try{
 if(fd.get('website')){ /* bot */ }
@@ -760,6 +764,7 @@ f.outerHTML = `<div class="rsvp-thanks"><span class="big">${att==='yes'?'See you
 }catch(err){ b.disabled=false; const em = String(err?.message||''); msg.textContent = /already responded/i.test(em) ? 'We already have an RSVP for this name. To change it, please contact the couple.' : /too many guests/i.test(em) ? 'That is more guests than this invitation allows.' : 'Sorry, something went wrong. Please try again.'; console.error(err); }
 }));
 }
+function updateComp(f){ const box = f.querySelector('.gcomp'); if(!box) return; const att = f.querySelector('[name=attending]:checked')?.value; const n = att==='no' ? 1 : (+(f.querySelector('[name=guests]')?.value)||1); const old = (f._comp ||= []); box.querySelectorAll('input').forEach((i,k)=>{ old[k] = i.value; }); box.innerHTML = n>1 ? Array.from({length:n-1},(_,k)=>`<label class="l">${n>2?`Companion ${k+1} name`:'Companion name'}<input type="text" name="comp" maxlength="120" autocomplete="off" placeholder="Full name" value="${esc(old[k]||'')}"></label>`).join('') : ''; box.style.display = n>1 ? 'flex' : 'none'; }
 function wireGuestSearch(f, site, preview){
 const q = $('[name=gq]', f), sug = $('.gsugg', f), picked = $('.gpicked', f), gcount = $('.gcount', f), btn = $('button[type=submit]', f);
 const nameIn = f.elements.namedItem('name'), idIn = f.elements.namedItem('guest_id');
@@ -769,13 +774,14 @@ const search = async (term) => {
 if(preview){ ownList ||= await backend.listGuests(site.id).catch(()=>[]); const rs = await backend.listRsvps(site.id).catch(()=>[]); return matchGuests(ownList, term).map(g=>({...g, responded: rs.some(r=>r.guest_id===g.id)})); }
 return backend.searchGuests(site.id, term);
 };
-const reset = () => { nameIn.value=''; idIn.value=''; picked.hidden=true; gcount.innerHTML=''; btn.disabled=false; };
+const reset = () => { nameIn.value=''; idIn.value=''; picked.hidden=true; gcount.innerHTML=''; updateComp(f); btn.disabled=false; };
 const pick = (g) => {
 q.value = g.name; sug.innerHTML=''; nameIn.value = g.name; idIn.value = g.id; picked.hidden = false;
-if(g.responded){ picked.innerHTML = `We already have an RSVP for <b>${esc(g.name)}</b>. To change it, please contact ${esc(site.names.a)} &amp; ${esc(site.names.b)}.`; gcount.innerHTML=''; btn.disabled = true; return; }
+if(g.responded){ picked.innerHTML = `We already have an RSVP for <b>${esc(g.name)}</b>. To change it, please contact ${esc(site.names.a)} &amp; ${esc(site.names.b)}.`; gcount.innerHTML=''; updateComp(f); btn.disabled = true; return; }
 btn.disabled = false;
 picked.innerHTML = `Welcome, <b>${esc(g.name)}</b>! ${g.allowed>1 ? `Your invitation is for up to <b>${g.allowed}</b> guests, including you.` : 'Your invitation is for <b>1</b> guest.'}`;
 gcount.innerHTML = g.allowed>1 ? `<label class="l">Number of guests (including you)<select name="guests">${Array.from({length:g.allowed},(_,k)=>`<option ${k+1===g.allowed?'selected':''}>${k+1}</option>`).join('')}</select></label>` : '<input type="hidden" name="guests" value="1">';
+updateComp(f);
 };
 q.addEventListener('input', () => {
 reset(); clearTimeout(timer); const term = q.value.trim();
@@ -892,7 +898,7 @@ const guests = yes.reduce((n,r)=>n+(+r.guests||1),0);
 const meals = {}; yes.forEach(r=>{ if(r.meal) meals[r.meal]=(meals[r.meal]||0)+(+r.guests||1); });
 app.innerHTML = `${topbar()}<main class="dash"><div class="dash-head"><div><a href="#/" class="hint">← All websites</a><h1>RSVPs · ${esc(site.names.a)} &amp; ${esc(site.names.b)}</h1></div><div class="row"><a class="btn" href="#/edit/${esc(id)}">Edit website</a><button class="btn primary" data-act="csv" ${list.length?'':'disabled'}>Export CSV</button></div></div>
 <div class="rs-sum"><div><b>${list.length}</b><span>Responses</span></div><div><b>${guests}</b><span>Guests attending</span></div><div><b>${yes.length}</b><span>Accepted</span></div><div><b>${no.length}</b><span>Declined</span></div>${guestList.length?`<div><b>${guestList.length}</b><span>On guest list (${seatTotal} seats)</span></div><div><b>${waiting.length}</b><span>Not replied yet</span></div>`:''}${Object.entries(meals).map(([k,v])=>`<div><b>${v}</b><span>${esc(k)}</span></div>`).join('')}</div>
-${list.length ? `<table class="rs"><thead><tr><th>Name</th><th>Attending</th><th>Guests</th><th>Meal</th><th>Email</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Name"><b>${esc(r.name)}</b></td><td data-l="Attending">${r.attending?'✅ Yes':'❌ No'}</td><td data-l="Guests">${r.attending?esc(r.guests):'–'}</td><td data-l="Meal">${esc(r.meal||'–')}</td><td data-l="Email">${esc(r.email||'–')}</td><td data-l="Message">${esc(r.message||'')}</td><td data-l="Date">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><button class="btn sm ghost danger" data-act="del-rsvp" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`
+${list.length ? `<table class="rs"><thead><tr><th>Name</th><th>Attending</th><th>Guests</th><th>Companions</th><th>Meal</th><th>Email</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Name"><b>${esc(r.name)}</b></td><td data-l="Attending">${r.attending?'✅ Yes':'❌ No'}</td><td data-l="Guests">${r.attending?esc(r.guests):'–'}</td><td data-l="Companions">${r.companions ? esc(r.companions).replace(/\n/g,'<br>') : '–'}</td><td data-l="Meal">${esc(r.meal||'–')}</td><td data-l="Email">${esc(r.email||'–')}</td><td data-l="Message">${esc(r.message||'')}</td><td data-l="Date">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><button class="btn sm ghost danger" data-act="del-rsvp" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`
 : `<div class="empty">No responses yet. Share your website link with guests${site.published?'':' (publish it first from the editor)'}.</div>`}${waiting.length?`<details class="wait" ${list.length?'':'open'}><summary>Waiting for a reply (${waiting.length})</summary><table class="rs"><thead><tr><th>Name</th><th>Guests allowed</th></tr></thead><tbody>${waiting.map(g=>`<tr><td data-l="Name">${esc(g.name)}</td><td data-l="Guests allowed">${g.allowed}</td></tr>`).join('')}</tbody></table></details>`:''}</main>`;
 app.dataset.csv = JSON.stringify(list);
 app.dataset.csvName = `rsvps-${site.slug}.csv`;
@@ -1155,7 +1161,7 @@ if(rs.length){ changed(true); toast(`${rs.length} page${rs.length>1?'s':''} adde
 'del-rsvp': async (el) => { if(await confirmBox('Delete this RSVP?')){ await backend.deleteRsvp(el.dataset.id); route(); } },
 'csv': () => {
 const list = JSON.parse(app.dataset.csv||'[]'); const q = (v) => `"${String(v??'').replace(/"/g,'""')}"`;
-const csv = ['Name,Attending,Guests,Meal,Email,Message,Date', ...list.map(r=>[r.name, r.attending?'Yes':'No', r.attending?r.guests:0, r.meal, r.email, r.message, r.created_at].map(q).join(','))].join('\r\n');
+const csv = ['Name,Attending,Guests,Companions,Meal,Email,Message,Date', ...list.map(r=>[r.name, r.attending?'Yes':'No', r.attending?r.guests:0, String(r.companions||'').replace(/\n/g,'; '), r.meal, r.email, r.message, r.created_at].map(q).join(','))].join('\r\n');
 const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download = app.dataset.csvName; document.body.append(a); a.click(); a.remove();
 },
 'tab': (el) => { E.tab = el.dataset.v; renderPanel(); $('#ed')?.classList.add('panel-open'); },

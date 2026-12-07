@@ -296,6 +296,10 @@ table.rs td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut);f
 .sw{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:46px}
 .sw small{font-size:11px;letter-spacing:.04em;opacity:.85;max-width:84px;text-align:center;line-height:1.2}
 .dc-g.has-img{grid-column:1/-1}
+.dc,.rem{display:flex;flex-wrap:wrap}
+.dc>.dc-g{flex:1 1 240px;min-width:0}
+.dc>.dc-g.has-img{flex-basis:100%}
+.rem>.rem-c{flex:1 1 260px;min-width:0}
 .dc-info{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
 .dc-img{border:0;padding:0;background:transparent;cursor:zoom-in;display:block;width:100%;max-width:900px}
 .dc-img img{width:100%;height:auto;max-height:540px;object-fit:contain;display:block;border-radius:10px}
